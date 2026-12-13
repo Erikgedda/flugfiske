@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <title>Flugfiske – prototyp</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="game" width="1100" height="680"></canvas>
+    <aside id="panel">
+      <h1>Flugfiske <span>prototyp 1</span></h1>
+      <section>
+        <h2>På vattnet</h2>
+        <div id="hatch"></div>
+      </section>
+      <section>
+        <h2>Fluga <small>(tangent 1–3)</small></h2>
+        <div id="flies" class="buttons"></div>
+      </section>
+      <section>
+        <h2>Tafs <small>(tangent T)</small></h2>
+        <div id="tippets" class="buttons"></div>
+      </section>
+      <section>
+        <h2>Fångstlogg</h2>
+        <div id="stats"></div>
+        <ol id="catches"></ol>
+      </section>
+      <section class="help">
+        <h2>Kontroller</h2>
+        <p><b>Kasta:</b> sikta med musen, håll in vänster knapp, släpp.</p>
+        <p><b>Mända:</b> högerklick eller M under driften.</p>
+        <p><b>Mothugg:</b> klick eller space när flugan försvinner.</p>
+        <p><b>Drilla:</b> håll in = veva, släpp = ge lina.</p>
+        <p><b>Gå:</b> A/D eller piltangenter. <b>Felsökning:</b> I.</p>
+      </section>
+    </aside>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/river.js"></script>
+  <script src="js/fish.js"></script>
+  <script src="js/line.js"></script>
+  <script src="js/fight.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

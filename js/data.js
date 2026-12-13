@@ -1,0 +1,34 @@
+// Content lists. Kept separate from logic so the career mode can unlock items later.
+
+const FLIES = [
+  { id: 'olive_dun', name: 'Olive Dun #16', imitates: 'mayfly', color: '#a9b86a', note: 'Imiterar dagsländor' },
+  { id: 'elk_caddis', name: 'Elk Hair Caddis #14', imitates: 'caddis', color: '#c79a5c', note: 'Imiterar nattsländor' },
+  { id: 'griffiths_gnat', name: "Griffith's Gnat #20", imitates: 'midge', color: '#2e2e2e', note: 'Imiterar fjädermygg' },
+];
+
+const SPECIES = [
+  { id: 'brown', name: 'Öring', weight: [0.25, 2.8], weightSkew: 2.2, wariness: 0.65,
+    power: 1.0, stamina: 1.0, riseRate: 1.0, jumpChance: 0.15, lies: ['stone', 'seam'], abundance: 3, color: '#8a6a3a' },
+  { id: 'grayling', name: 'Harr', weight: [0.2, 1.3], weightSkew: 1.6, wariness: 0.35,
+    power: 0.75, stamina: 0.75, riseRate: 1.5, jumpChance: 0.05, lies: ['seam'], abundance: 2, color: '#7f8fa0' },
+  { id: 'rainbow', name: 'Regnbåge', weight: [0.35, 2.2], weightSkew: 1.8, wariness: 0.45,
+    power: 1.25, stamina: 1.15, riseRate: 1.1, jumpChance: 0.45, lies: ['seam', 'fast'], abundance: 1, color: '#b06a8a' },
+];
+
+const GEAR = {
+  rods: [
+    { id: 'rod_9ft_5', name: 'Spö 9 fot klass 5', maxCast: 430 },
+  ],
+  // strength: tension the tippet holds (fish pull is in the same units).
+  // stealth: take-rate multiplier for a fully wary fish (shy fish see thick tippet).
+  tippets: [
+    { id: '5x', name: 'Tafs 0,14 mm', strength: 1.0, stealth: 1.0 },
+    { id: '3x', name: 'Tafs 0,20 mm', strength: 1.7, stealth: 0.45 },
+  ],
+};
+
+const HATCHES = [
+  { id: 'olive', insect: 'mayfly', name: 'Små olivgröna dagsländor', hint: 'upprätta vingar som små segel', color: '#a9b86a', riseFactor: 1.2 },
+  { id: 'caddis', insect: 'caddis', name: 'Nattsländor', hint: 'tältformade vingar, ljust bruna', color: '#c79a5c', riseFactor: 1.0 },
+  { id: 'midge', insect: 'midge', name: 'Fjädermygg', hint: 'mycket små och mörka', color: '#2e2e2e', riseFactor: 1.4 },
+];
