@@ -12,7 +12,7 @@ const Game = {
   time: 0,
   state: 'idle',
   fish: [], lies: [], rings: [], effects: [], naturals: [], respawns: [],
-  flyIdx: 0, tippetIdx: 0, rod: GEAR.rods[0],
+  flyIdx: 0, tippetIdx: 0,
   nextFlyIdx: null, // fly chosen while the line is out: tied on at the next cast
   hatchIdx: 0, hatchTimer: 0,
   angler: { x: CONFIG.angler.startX },
@@ -29,6 +29,11 @@ const Game = {
 
   get fly() { return FLIES[this.flyIdx]; },
   get tippet() { return GEAR.tippets[this.tippetIdx]; },
+  // Best unlocked rod and line: upgrades replace the old gear.
+  get rod() { return this.bestGear(GEAR.rods); },
+  get flyLine() { return this.bestGear(GEAR.lines); },
+  bestGear(list) { return list.filter(g => this.isUnlocked(g)).pop() || list[0]; },
+  nextGear(list) { return list.find(g => !this.isUnlocked(g)) || null; },
   get hatch() { return HATCHES[this.hatchIdx]; },
 
   init() {
@@ -128,8 +133,8 @@ const Game = {
   strikeKey() { if (this.state === 'take') this.strike(); },
   mend() {
     if (this.state !== 'drifting' || this.mendTimer > 0) return;
-    this.line.mend();
-    this.mendTimer = CONFIG.drift.mendCooldown;
+    this.line.mend(this.flyLine.mendFactor);
+    this.mendTimer = CONFIG.drift.mendCooldown * this.flyLine.mendCooldownFactor;
   },
   canChangeTackle() {
     if (this.state === 'idle' || this.state === 'charging') return true;
@@ -146,12 +151,19 @@ const Game = {
     else { this.nextFlyIdx = i; this.say(`${fly.name} knyts på inför nästa kast.`, '#ffd27a'); }
     HUD.update();
   },
-  // Unlock (and save) flies whose rule the player now meets.
+  // Unlock (and save) flies, rods and lines whose rule the player now meets.
   checkUnlocks(announce = true) {
     for (const fly of FLIES) {
       if (!fly.unlock || this.isUnlocked(fly) || this.stats.landed < fly.unlock.landed) continue;
       this.player.unlocked.push(fly.id);
       if (announce) this.say(`Ny fluga upplåst: ${fly.name}! ${fly.note}.`, '#ffe678', 4.5, true);
+    }
+    for (const [list, kind] of [[GEAR.rods, 'Nytt spö'], [GEAR.lines, 'Ny lina']]) {
+      for (const g of list) {
+        if (!g.unlock || this.isUnlocked(g) || this.stats.landed < g.unlock.landed) continue;
+        this.player.unlocked.push(g.id);
+        if (announce) this.say(`${kind}: ${g.name} – ${g.note}!`, '#ffe678', 5, true);
+      }
     }
     Store.save();
   },
@@ -191,7 +203,7 @@ const Game = {
           this.say('Flugan landade rakt på fiskens huvud – den skrämdes.', '#ff9a7a');
         }
       } else if (seg.t < S.leaderFraction && seg.d < S.lineRadius) {
-        if (Math.random() < S.lineOverChance * (0.5 + f.wariness)) {
+        if (Math.random() < S.lineOverChance * (0.5 + f.wariness) * this.flyLine.spookFactor) {
           f.spook(this.time); this.addBolt(f);
           this.say('Linan landade över en fisk – den skrämdes. Kasta så att bara tafsen passerar fisken.', '#ff9a7a', 3.5);
         }
@@ -724,6 +736,14 @@ const HUD = {
       `<span class="swatch" style="background:${h.color}"></span><b>${h.name}</b><br><small>${h.hint}. Fiskarna äter det som kläcker – matcha med rätt fluga.</small>`;
     document.getElementById('player-name').textContent = Game.player ? Game.player.name : '–';
     document.documentElement.classList.toggle('no-player', !Game.player); // no game buttons on the name screen
+    const gearLine = (label, list, have) => {
+      const cur = have(), next = Game.nextGear(list);
+      const left = next ? next.unlock.landed - Game.stats.landed : 0;
+      return `<div class="gear-row"><b>${label}:</b> ${U.esc(cur.name)}` +
+        (next ? `<small>${U.esc(next.name)} om ${left} ${left === 1 ? 'fisk' : 'fiskar'} till</small>` : '<small>Bästa du kan få</small>') + '</div>';
+    };
+    document.getElementById('gear').innerHTML =
+      gearLine('Spö', GEAR.rods, () => Game.rod) + gearLine('Lina', GEAR.lines, () => Game.flyLine);
     const s = Game.stats;
     document.getElementById('stats').textContent = `Kast ${s.casts} · Hugg ${s.takes} · Landade ${s.landed} · Tappade ${s.lost}`;
     document.getElementById('catches').innerHTML = Game.catches.length

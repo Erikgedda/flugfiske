@@ -38,8 +38,18 @@ const SPECIES = [
 ];
 
 const GEAR = {
+  // Rods and lines are upgrades: the player always fishes with the best one unlocked.
+  // unlock: { landed: n } = unlocked after n landed fish. note: shown when it unlocks.
   rods: [
-    { id: 'rod_9ft_5', name: 'Spö 9 fot klass 5', maxCast: 430 },
+    { id: 'rod_start', name: 'Startspö 8 fot klass 4', maxCast: 290, note: 'når ungefär halvvägs över älven' },
+    { id: 'rod_9ft_5', name: 'Spö 9 fot klass 5', maxCast: 560, unlock: { landed: 5 }, note: 'nu når du över hela älven' },
+  ],
+  // spookFactor: scales the chance that line landing over a fish spooks it.
+  // mendFactor / mendCooldownFactor: a softer, quicker mend (smaller throw, can be repeated sooner).
+  lines: [
+    { id: 'line_start', name: 'Standardlina', spookFactor: 1, mendFactor: 1, mendCooldownFactor: 1, note: '' },
+    { id: 'line_soft', name: 'Mjuk flytlina', spookFactor: 0.45, mendFactor: 0.7, mendCooldownFactor: 0.55, unlock: { landed: 15 },
+      note: 'landar mjukare så fiskarna skräms mindre av linan, och mändar mjukare och oftare' },
   ],
   // strength: tension the tippet holds (fish pull is in the same units).
   // stealth: take-rate multiplier for a fully wary fish (shy fish see thick tippet).

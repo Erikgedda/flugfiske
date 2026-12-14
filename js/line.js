@@ -51,10 +51,10 @@ class FlyLine {
   }
 
   // Throw the belly of the line upstream, feeding enough slack that the fly is not pulled.
-  mend() {
+  mend(factor = 1) {
     const D = CONFIG.drift, n = this.n;
     const length = this.seg * (n - 1);
-    const amt = D.mendStrength * Math.min(1, length / 200);
+    const amt = D.mendStrength * factor * Math.min(1, length / 200);
     for (let i = 1; i < n - 1; i++) {
       this.p[i].x -= amt * Math.sin(Math.PI * i / (n - 1));
     }

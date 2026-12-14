@@ -86,3 +86,5 @@ html.touch .buttons button { padding: 10px 8px; }
   #catch-art svg { width: min(240px, 50vw); }
 }
 #records-note { margin-top: 6px; }
+.gear-row { margin-bottom: 6px; }
+.gear-row:last-child { margin-bottom: 0; }
