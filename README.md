@@ -16,6 +16,8 @@ Claude's built-in browser pane does not load local script files, so it needs a s
 | `js/data.js` | Content lists: `FLIES`, `SPECIES`, `GEAR` (rods, tippets), `HATCHES`, `STRETCHES` |
 | `js/storage.js` | `Store`: players (catches, stats, unlocked flies) and the top list per stretch, in localStorage key `flugfiske.v1` |
 | `js/art.js` | `fishSVG(speciesId)`: cartoon side-view of each species, shown on the catch card |
+| `js/shared.js` | `Shared`: the shared top list in Supabase (read every minute, one row per landed fish); falls back to the local list |
+| `supabase.sql` | Creates the `catches` table and its access rules (anyone may read and add, nobody may change or delete) |
 | `js/river.js` | Banks, stones, the current map `flowAt(x, y)`, lie finder, flow streaks |
 | `js/fish.js` | `Fish`: lie, species, weight, wariness, rises, take-rate formula |
 | `js/line.js` | `FlyLine`: the line as a chain of points carried by the current (drag, mending) |
@@ -33,3 +35,7 @@ Aim with the mouse, hold the left button to charge, release to cast. Right-click
 ### Touch screens
 
 On a phone or tablet the page switches to touch controls: hold a finger where the fly should land (drag to adjust), release to cast; tap the water to strike; hold to reel and release to give line. Buttons above the panel walk (◀ ▶), mend and change tippet; flies are picked in the panel. Landscape gives the river most of the screen; in portrait the panel sits under the river. Saves and the top list stay per browser, so a phone has its own players and top list.
+
+### Shared top list
+
+Run `supabase.sql` in a Supabase project's SQL editor, then put the project URL and its public (publishable or anon) key in `CONFIG.shared` in `js/config.js`. Leave them empty to keep the top list local. The Claude artifact version cannot reach outside hosts, so it always shows the local list.

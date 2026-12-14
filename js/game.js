@@ -38,6 +38,7 @@ const Game = {
     for (let i = 0; i < CONFIG.hatch.naturalsOnWater; i++) this.naturals.push(this.newNatural(true));
     Store.init();
     HUD.init();
+    Shared.start(this.stretch.id);
     Login.show();
   },
 
@@ -298,10 +299,17 @@ const Game = {
       this.respawns.push({ at: this.time + CONFIG.fish.respawnTime });
       this.addSplash(this.fight.pos.x, this.fight.pos.y, 8);
       this.say(`I håven! ${f.species.name}, ${U.kg(f.weight)} kg`, '#9fe39a', 3.5);
-      const place = Store.addRecord(this.stretch.id,
-        { name: this.player.name, player: this.player.key, species: f.species.name, weight: f.weight, fly: this.fly.name, date });
-      if (place >= 0) this.say(`Topplistan! Plats ${place + 1} bland de största fiskarna i ${this.stretch.name}.`, '#ffe678', 4, true);
-      Catch.show(f, this.fly, place, this.stretch);
+      const entry = { name: this.player.name, player: this.player.key, species: f.species.name, weight: f.weight, fly: this.fly.name, date };
+      const localPlace = Store.addRecord(this.stretch.id, { ...entry });
+      const stretch = this.stretch;
+      const announce = place => {
+        if (place < 0) return;
+        this.say(`Topplistan! Plats ${place + 1} bland de största fiskarna i ${stretch.name}.`, '#ffe678', 4, true);
+        Catch.setRecord(place, stretch);
+      };
+      Catch.show(f, this.fly, -1, stretch);
+      if (Shared.enabled) Shared.submit(stretch.id, entry).then(announce);
+      else announce(localPlace);
       this.checkUnlocks(true);
     } else {
       this.stats.lost++;
@@ -711,9 +719,13 @@ const HUD = {
     document.getElementById('catches').innerHTML = Game.catches.length
       ? Game.catches.map(c => `<li><b>${c.species}</b> ${U.kg(c.weight)} kg<small>${U.esc(c.fly)} · ${U.shortDate(c.date)}</small></li>`).join('')
       : '<li class="empty">Inga fiskar än.</li>';
-    const recs = Store.records(Game.stretch.id);
+    const shared = Shared.enabled && Shared.list && !Shared.failed;
+    const recs = shared ? Shared.list : Store.records(Game.stretch.id);
+    document.getElementById('records-note').textContent = !Shared.enabled ? 'Sparas bara i den här webbläsaren.'
+      : shared ? 'Gemensam för alla som spelar.'
+      : Shared.failed ? 'Når inte den gemensamma listan just nu – visar din lokala.' : 'Hämtar den gemensamma listan…';
     document.getElementById('records').innerHTML = recs.length
-      ? recs.map(r => `<li class="${Game.player && r.player === Game.player.key ? 'mine' : ''}"><b>${r.species}</b> ${U.kg(r.weight)} kg` +
+      ? recs.map(r => `<li class="${Game.player && r.player === Game.player.key ? 'mine' : ''}"><b>${U.esc(r.species)}</b> ${U.kg(r.weight)} kg` +
           `<small>${U.esc(r.name)} · ${U.esc(r.fly)} · ${U.shortDate(r.date)}</small></li>`).join('')
       : '<li class="empty">Ingen fisk fångad här än.</li>';
   },
@@ -728,10 +740,14 @@ const Catch = {
     document.getElementById('catch-what').textContent = `${fish.species.name}, ${U.kg(fish.weight)} kg`;
     document.getElementById('catch-fly').textContent = `Tagen på ${fly.name}`;
     const rec = document.getElementById('catch-record');
-    rec.hidden = place < 0;
-    rec.textContent = place >= 0 ? `Topplistan! Plats ${place + 1} bland de största fiskarna i ${stretch.name}.` : '';
+    this.setRecord(place, stretch);
     this.el.hidden = false;
     this.shownAt = performance.now();
+  },
+  setRecord(place, stretch) {
+    const rec = document.getElementById('catch-record');
+    rec.hidden = place < 0;
+    rec.textContent = place >= 0 ? `Topplistan! Plats ${place + 1} bland de största fiskarna i ${stretch.name}.` : '';
   },
   close() {
     // A finger still held from reeling must not close the card the instant it appears.

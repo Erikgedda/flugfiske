@@ -46,6 +46,7 @@
       <section>
         <h2>Topplista – största fiskarna</h2>
         <ol id="records"></ol>
+        <small id="records-note"></small>
       </section>
       <section>
         <h2>Din fångstlogg</h2>
@@ -96,7 +97,7 @@
   </div>
 
   <script>
-    for (const f of ['config', 'data', 'utils', 'storage', 'art', 'river', 'fish', 'line', 'fight', 'game']) {
+    for (const f of ['config', 'data', 'utils', 'storage', 'shared', 'art', 'river', 'fish', 'line', 'fight', 'game']) {
       document.write('<script src="js/' + f + '.js?v=' + BUILD + '"><\/script>');
     }
   </script>

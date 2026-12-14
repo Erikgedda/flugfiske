@@ -136,5 +136,9 @@ const CONFIG = {
 
   records: { keep: 5 },   // size of the all-time top list per stretch
 
+  // Shared top list in Supabase. Leave url/key empty to use only the local list.
+  // The key is the project's public (publishable/anon) key: it is meant to sit in web pages.
+  shared: { url: '', key: '', refreshEvery: 60 },
+
   ui: { messageTime: 2.8 },
 };
