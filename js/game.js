@@ -16,8 +16,12 @@ const Game = {
   keys: {},
   power: 0, cast: null, line: null, take: null, fight: null,
   naturalness: 1, dragSpeed: 0, mendTimer: 0, driftTime: 0, splashTimer: 0,
-  catches: [], stats: { casts: 0, takes: 0, landed: 0, lost: 0 },
-  message: null, debug: false,
+  player: null,              // saved player object from Store; null while the name screen is up
+  stretch: STRETCHES[0],
+  message: null, msgQueue: [], debug: false,
+
+  get stats() { return this.player ? this.player.stats : { casts: 0, takes: 0, landed: 0, lost: 0 }; },
+  get catches() { return this.player ? this.player.catches : []; },
 
   get fly() { return FLIES[this.flyIdx]; },
   get tippet() { return GEAR.tippets[this.tippetIdx]; },
@@ -29,8 +33,36 @@ const Game = {
     const start = U.shuffle([...this.lies]).slice(0, CONFIG.fish.count);
     for (const lie of start) this.fish.push(new Fish(lie, this.hatch, 0));
     for (let i = 0; i < CONFIG.hatch.naturalsOnWater; i++) this.naturals.push(this.newNatural(true));
+    Store.init();
     HUD.init();
-    this.say('Läs vattnet: leta efter vak och kasta så att flugan driver ner över fisken.', '#fff', 4.5);
+    Login.show();
+  },
+
+  // ---------- players ----------
+  login(name) {
+    const isNew = !Store.findPlayer(name);
+    this.player = Store.getOrCreatePlayer(name);
+    this.checkUnlocks(false); // flies whose rule is already met (e.g. rules added later)
+    this.flyIdx = 0; this.tippetIdx = 0;
+    this.resetTackle();
+    this.message = null; this.msgQueue = [];
+    const n = this.player.stats.landed;
+    this.say(isNew
+      ? `Välkommen till ${this.stretch.name}, ${this.player.name}! Läs vattnet och leta efter vak.`
+      : `Välkommen tillbaka, ${this.player.name}! ${n} ${n === 1 ? 'fisk' : 'fiskar'} landade hittills.`, '#fff', 4.5);
+    HUD.update();
+  },
+  logout() {
+    this.resetTackle();
+    this.player = null;
+    HUD.update();
+    Login.show();
+  },
+  // Take the line in and release any hooked fish.
+  resetTackle() {
+    if (this.fight) { this.fight.fish.hooked = false; this.fight = null; }
+    this.take = null; this.line = null; this.cast = null;
+    this.state = 'idle'; this.mouse.down = false; this.keys = {};
   },
 
   // ---------- geometry ----------
@@ -53,7 +85,11 @@ const Game = {
   },
 
   // ---------- effects ----------
-  say(text, color = '#fff', time = CONFIG.ui.messageTime) { this.message = { text, color, t: 0, time }; },
+  // queue = true waits for the current message instead of replacing it.
+  say(text, color = '#fff', time = CONFIG.ui.messageTime, queue = false) {
+    const m = { text, color, t: 0, time };
+    if (queue && this.message) this.msgQueue.push(m); else this.message = m;
+  },
   addRing(x, y, maxR, life, alpha = 0.8, width = 2) { this.rings.push({ x, y, r: 1, maxR, t: 0, life, alpha, width }); },
   addRise(f) {
     const big = 10 + 8 * Math.sqrt(f.weight);
@@ -95,20 +131,21 @@ const Game = {
     this.say('Ta in linan innan du byter.', '#ffd27a');
     return false;
   },
-  isUnlocked(fly) { return !fly.unlock || this.stats.landed >= fly.unlock.landed; },
+  isUnlocked(fly) { return !fly.unlock || (!!this.player && this.player.unlocked.includes(fly.id)); },
   selectFly(i) {
     if (i >= FLIES.length) return;
     const fly = FLIES[i];
     if (!this.isUnlocked(fly)) { this.say(`${fly.name} låses upp när du har landat ${fly.unlock.landed} fiskar.`, '#ffd27a'); return; }
     if (this.canChangeTackle()) { this.flyIdx = i; HUD.update(); }
   },
-  // Announce flies whose unlock condition was just met.
-  checkUnlocks(landedBefore) {
+  // Unlock (and save) flies whose rule the player now meets.
+  checkUnlocks(announce = true) {
     for (const fly of FLIES) {
-      if (fly.unlock && landedBefore < fly.unlock.landed && this.stats.landed >= fly.unlock.landed) {
-        this.say(`Ny fluga upplåst: ${fly.name}! ${fly.note}.`, '#ffe678', 4.5);
-      }
+      if (!fly.unlock || this.isUnlocked(fly) || this.stats.landed < fly.unlock.landed) continue;
+      this.player.unlocked.push(fly.id);
+      if (announce) this.say(`Ny fluga upplåst: ${fly.name}! ${fly.note}.`, '#ffe678', 4.5, true);
     }
+    Store.save();
   },
   toggleTippet() { if (this.canChangeTackle()) { this.tippetIdx = (this.tippetIdx + 1) % GEAR.tippets.length; HUD.update(); } },
 
@@ -126,6 +163,7 @@ const Game = {
   land() {
     const p = this.cast.to;
     this.stats.casts++;
+    Store.save();
     HUD.update();
     if (!River.inWater(p.x, p.y)) {
       this.say(River.stoneAt(p.x, p.y) ? 'Flugan slog i en sten.' : 'Flugan hamnade på land.', '#ffd27a');
@@ -195,6 +233,7 @@ const Game = {
                   x: fly.x, y: fly.y, gone: false };
     this.state = 'take';
     this.stats.takes++;
+    Store.save();
     this.addRing(fly.x, fly.y, 10, 0.5, 0.6, 1.5);
     HUD.update();
   },
@@ -248,14 +287,17 @@ const Game = {
   endFight(result) {
     const f = this.fight.fish;
     if (result === 'landed') {
-      this.catches.unshift({ species: f.species.name, weight: f.weight, fly: this.fly.name,
-                             time: new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' }) });
+      const date = new Date().toISOString();
+      this.catches.unshift({ species: f.species.name, weight: f.weight, fly: this.fly.name, stretch: this.stretch.id, date });
       this.stats.landed++;
       this.fish = this.fish.filter(x => x !== f);
       this.respawns.push({ at: this.time + CONFIG.fish.respawnTime });
       this.addSplash(this.fight.pos.x, this.fight.pos.y, 8);
       this.say(`I håven! ${f.species.name}, ${U.kg(f.weight)} kg`, '#9fe39a', 3.5);
-      this.checkUnlocks(this.stats.landed - 1);
+      const place = Store.addRecord(this.stretch.id,
+        { name: this.player.name, player: this.player.key, species: f.species.name, weight: f.weight, fly: this.fly.name, date });
+      if (place >= 0) this.say(`Topplistan! Plats ${place + 1} bland de största fiskarna i ${this.stretch.name}.`, '#ffe678', 4, true);
+      this.checkUnlocks(true);
     } else {
       this.stats.lost++;
       f.hooked = false;
@@ -270,6 +312,7 @@ const Game = {
     }
     this.fight = null;
     this.state = 'idle';
+    Store.save();
     HUD.update();
   },
 
@@ -315,11 +358,12 @@ const Game = {
     }
     this.respawns = this.respawns.filter(r => !r.done);
 
-    if (this.message) { this.message.t += dt; if (this.message.t > this.message.time) this.message = null; }
+    if (this.message) { this.message.t += dt; if (this.message.t > this.message.time) this.message = this.msgQueue.shift() || null; }
   },
 
   update(dt) {
     this.time += dt;
+    if (!this.player) { this.updateWorld(dt); return; } // name screen: the river keeps flowing
     this.mendTimer = Math.max(0, this.mendTimer - dt);
     if (this.state === 'idle' || this.state === 'charging' || this.state === 'drifting') {
       const dir = (this.keys['d'] || this.keys['arrowright'] ? 1 : 0) - (this.keys['a'] || this.keys['arrowleft'] ? 1 : 0);
@@ -642,13 +686,48 @@ const HUD = {
     const h = Game.hatch;
     document.getElementById('hatch').innerHTML =
       `<span class="swatch" style="background:${h.color}"></span><b>${h.name}</b><br><small>${h.hint}. Fiskarna äter det som kläcker – matcha med rätt fluga.</small>`;
+    document.getElementById('player-name').textContent = Game.player ? Game.player.name : '–';
     const s = Game.stats;
     document.getElementById('stats').textContent = `Kast ${s.casts} · Hugg ${s.takes} · Landade ${s.landed} · Tappade ${s.lost}`;
     document.getElementById('catches').innerHTML = Game.catches.length
-      ? Game.catches.map(c => `<li><b>${c.species}</b> ${U.kg(c.weight)} kg<small>${c.fly} · ${c.time}</small></li>`).join('')
+      ? Game.catches.map(c => `<li><b>${c.species}</b> ${U.kg(c.weight)} kg<small>${U.esc(c.fly)} · ${U.shortDate(c.date)}</small></li>`).join('')
       : '<li class="empty">Inga fiskar än.</li>';
+    const recs = Store.records(Game.stretch.id);
+    document.getElementById('records').innerHTML = recs.length
+      ? recs.map(r => `<li class="${Game.player && r.player === Game.player.key ? 'mine' : ''}"><b>${r.species}</b> ${U.kg(r.weight)} kg` +
+          `<small>${U.esc(r.name)} · ${U.esc(r.fly)} · ${U.shortDate(r.date)}</small></li>`).join('')
+      : '<li class="empty">Ingen fisk fångad här än.</li>';
   },
 };
+
+// ---------- name screen ----------
+const Login = {
+  el: document.getElementById('login'),
+  input: document.getElementById('login-name'),
+  show() {
+    const known = document.getElementById('login-known');
+    known.innerHTML = '';
+    const players = Store.players();
+    document.getElementById('login-known-wrap').hidden = !players.length;
+    for (const p of players) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = `${p.name} (${p.stats.landed} ${p.stats.landed === 1 ? 'fisk' : 'fiskar'})`;
+      b.onclick = () => this.submit(p.name);
+      known.appendChild(b);
+    }
+    this.input.value = '';
+    this.el.hidden = false;
+    this.input.focus();
+  },
+  submit(name) {
+    if (!name || !name.trim()) { this.input.focus(); return; }
+    this.el.hidden = true;
+    Game.login(name.slice(0, 24));
+  },
+};
+document.getElementById('login-form').addEventListener('submit', e => { e.preventDefault(); Login.submit(Login.input.value); });
+document.getElementById('switch-player').addEventListener('click', () => Game.logout());
 
 // ---------- input wiring ----------
 function toCanvas(e) {
@@ -658,12 +737,14 @@ function toCanvas(e) {
 canvas.addEventListener('mousemove', e => { const p = toCanvas(e); Game.mouse.x = p.x; Game.mouse.y = p.y; });
 canvas.addEventListener('mousedown', e => {
   const p = toCanvas(e); Game.mouse.x = p.x; Game.mouse.y = p.y;
+  if (!Game.player) return;
   if (e.button === 0) { Game.mouse.down = true; Game.press(); }
   else if (e.button === 2) Game.mend();
 });
-window.addEventListener('mouseup', e => { if (e.button === 0) { Game.mouse.down = false; Game.release(); } });
+window.addEventListener('mouseup', e => { if (e.button === 0 && Game.player) { Game.mouse.down = false; Game.release(); } });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 window.addEventListener('keydown', e => {
+  if (!Game.player || e.target.tagName === 'INPUT') return; // typing a name is not playing
   const k = e.key.toLowerCase();
   if (k === ' ') {
     e.preventDefault();

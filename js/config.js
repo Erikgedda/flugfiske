@@ -121,5 +121,7 @@ const CONFIG = {
 
   hatch: { duration: 120, naturalsOnWater: 26 },
 
+  records: { keep: 5 },   // size of the all-time top list per stretch
+
   ui: { messageTime: 2.8 },
 };

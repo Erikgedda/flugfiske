@@ -2,20 +2,28 @@
 <html lang="sv">
 <head>
   <meta charset="utf-8">
-  <title>Flugfiske – prototyp</title>
+  <title>Kransforsen - Pite Älv · Flugfiske</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header id="top">
+    <h1>Kransforsen - Pite Älv</h1>
+    <span>Flugfiske · prototyp</span>
+  </header>
   <div id="app">
     <canvas id="game" width="1100" height="680"></canvas>
     <aside id="panel">
-      <h1>Flugfiske <span>prototyp 1</span></h1>
+      <section>
+        <h2>Fiskare</h2>
+        <div class="player-row"><b id="player-name">–</b><button id="switch-player" type="button">Byt fiskare</button></div>
+        <div id="stats"></div>
+      </section>
       <section>
         <h2>På vattnet</h2>
         <div id="hatch"></div>
       </section>
       <section>
-        <h2>Fluga <small>(tangent 1–4)</small></h2>
+        <h2>Fluga <small>(tangent 1–5)</small></h2>
         <div id="flies" class="buttons"></div>
       </section>
       <section>
@@ -23,8 +31,11 @@
         <div id="tippets" class="buttons"></div>
       </section>
       <section>
-        <h2>Fångstlogg</h2>
-        <div id="stats"></div>
+        <h2>Topplista – största fiskarna</h2>
+        <ol id="records"></ol>
+      </section>
+      <section>
+        <h2>Din fångstlogg</h2>
         <ol id="catches"></ol>
       </section>
       <section class="help">
@@ -37,9 +48,25 @@
       </section>
     </aside>
   </div>
+
+  <div id="login" class="overlay" hidden>
+    <form id="login-form" class="card">
+      <h2 class="big">Kransforsen - Pite Älv</h2>
+      <label for="login-name">Vad heter du, fiskare?</label>
+      <input id="login-name" maxlength="24" autocomplete="off" placeholder="till exempel Gammelgäddan">
+      <button type="submit" class="primary">Börja fiska</button>
+      <div id="login-known-wrap" hidden>
+        <p>Eller fortsätt som:</p>
+        <div id="login-known"></div>
+      </div>
+      <small>Samma namn igen fortsätter din resa: fångster och upplåsta flugor sparas i den här webbläsaren.</small>
+    </form>
+  </div>
+
   <script src="js/config.js"></script>
   <script src="js/data.js"></script>
   <script src="js/utils.js"></script>
+  <script src="js/storage.js"></script>
   <script src="js/river.js"></script>
   <script src="js/fish.js"></script>
   <script src="js/line.js"></script>

@@ -31,4 +31,6 @@ const U = {
     return arr;
   },
   kg: (w) => w.toFixed(2).replace('.', ','),
+  esc: (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
+  shortDate: (iso) => new Date(iso).toLocaleString('sv-SE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
 };

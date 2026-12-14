@@ -8,15 +8,24 @@ const FLIES = [
   // unlock: { landed: n } = unlocked after n landed fish.
   { id: 'abo_puppa', name: 'Åbo-puppan', imitates: 'caddis', color: '#5f8a4a', note: 'Nattsländepuppa, extra bra på stora fiskar',
     bigFishBonus: 1.0, unlock: { landed: 2 } },
+  // takeMultiplier: multiplies the whole take rate, for every fish.
+  { id: 'lars_special', name: 'Lars specialare', imitates: 'mayfly', color: '#d6b04a', note: 'Dagsländeimitation, effektivare än Olive Dun',
+    takeMultiplier: 1.5, unlock: { landed: 4 } },
 ];
 
+// River stretches. The game plays the first one; more come with the career layer.
+const STRETCHES = [
+  { id: 'kransforsen', name: 'Kransforsen', river: 'Pite Älv' },
+];
+
+// abundance: relative chance of being picked for a lie the species accepts.
 const SPECIES = [
   { id: 'brown', name: 'Öring', weight: [0.25, 2.8], weightSkew: 2.2, wariness: 0.65,
-    power: 1.0, stamina: 1.0, riseRate: 1.0, jumpChance: 0.15, lies: ['stone', 'seam'], abundance: 3, color: '#8a6a3a' },
+    power: 1.0, stamina: 1.0, riseRate: 1.0, jumpChance: 0.15, lies: ['stone', 'seam'], abundance: 2, color: '#8a6a3a' },
   { id: 'grayling', name: 'Harr', weight: [0.2, 1.3], weightSkew: 1.6, wariness: 0.35,
-    power: 0.75, stamina: 0.75, riseRate: 1.5, jumpChance: 0.05, lies: ['seam'], abundance: 2, color: '#7f8fa0' },
+    power: 0.75, stamina: 0.75, riseRate: 1.5, jumpChance: 0.05, lies: ['seam', 'stone', 'fast'], abundance: 5, color: '#7f8fa0' },
   { id: 'rainbow', name: 'Regnbåge', weight: [0.35, 2.2], weightSkew: 1.8, wariness: 0.45,
-    power: 1.25, stamina: 1.15, riseRate: 1.1, jumpChance: 0.45, lies: ['seam', 'fast'], abundance: 1, color: '#b06a8a' },
+    power: 1.25, stamina: 1.15, riseRate: 1.1, jumpChance: 0.45, lies: ['seam', 'fast'], abundance: 0.5, color: '#b06a8a' },
 ];
 
 const GEAR = {
