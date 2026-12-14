@@ -13,6 +13,7 @@ const Game = {
   state: 'idle',
   fish: [], lies: [], rings: [], effects: [], naturals: [], respawns: [],
   flyIdx: 0, tippetIdx: 0, rod: GEAR.rods[0],
+  nextFlyIdx: null, // fly chosen while the line is out: tied on at the next cast
   hatchIdx: 0, hatchTimer: 0,
   angler: { x: CONFIG.angler.startX },
   mouse: { x: W / 2, y: 300, down: false },
@@ -47,7 +48,7 @@ const Game = {
     const isNew = !Store.findPlayer(name);
     this.player = Store.getOrCreatePlayer(name);
     this.checkUnlocks(false); // flies whose rule is already met (e.g. rules added later)
-    this.flyIdx = 0; this.tippetIdx = 0;
+    this.flyIdx = 0; this.tippetIdx = 0; this.nextFlyIdx = null;
     this.resetTackle();
     this.message = null; this.msgQueue = [];
     const n = this.player.stats.landed;
@@ -140,7 +141,10 @@ const Game = {
     if (i >= FLIES.length) return;
     const fly = FLIES[i];
     if (!this.isUnlocked(fly)) { this.say(`${fly.name} låses upp när du har landat ${fly.unlock.landed} fiskar.`, '#ffd27a'); return; }
-    if (this.canChangeTackle()) { this.flyIdx = i; HUD.update(); }
+    if (this.state === 'idle' || this.state === 'charging') { this.flyIdx = i; this.nextFlyIdx = null; }
+    else if (i === this.flyIdx) { this.nextFlyIdx = null; this.say(`Du behåller ${fly.name}.`, '#ffd27a'); }
+    else { this.nextFlyIdx = i; this.say(`${fly.name} knyts på inför nästa kast.`, '#ffd27a'); }
+    HUD.update();
   },
   // Unlock (and save) flies whose rule the player now meets.
   checkUnlocks(announce = true) {
@@ -155,6 +159,7 @@ const Game = {
 
   // ---------- cast ----------
   startCast() {
+    if (this.nextFlyIdx !== null) { this.flyIdx = this.nextFlyIdx; this.nextFlyIdx = null; HUD.update(); }
     const tip = this.rodTip(this.mouse);
     const dir = this.aimDir();
     const dist = this.castDistance();
@@ -705,9 +710,12 @@ const HUD = {
   update() {
     [...document.getElementById('flies').children].forEach((b, i) => {
       const fly = FLIES[i], open = Game.isUnlocked(fly);
+      const next = i === Game.nextFlyIdx;
       b.classList.toggle('active', i === Game.flyIdx);
+      b.classList.toggle('pending', next);
       b.classList.toggle('locked', !open);
-      b.querySelector('small').textContent = open ? fly.note : `Låst: landa ${fly.unlock.landed} fiskar (${Game.stats.landed}/${fly.unlock.landed})`;
+      b.querySelector('small').textContent = !open ? `Låst: landa ${fly.unlock.landed} fiskar (${Game.stats.landed}/${fly.unlock.landed})`
+        : next ? 'Knyts på vid nästa kast' : fly.note;
     });
     [...document.getElementById('tippets').children].forEach((b, i) => b.classList.toggle('active', i === Game.tippetIdx));
     const h = Game.hatch;
