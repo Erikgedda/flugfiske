@@ -70,6 +70,17 @@
     </aside>
   </div>
 
+  <div id="catch" class="overlay" hidden>
+    <div class="card catch-card" role="dialog" aria-labelledby="catch-title">
+      <div id="catch-art"></div>
+      <h2 class="big" id="catch-title">I håven!</h2>
+      <p id="catch-what"></p>
+      <small id="catch-fly"></small>
+      <p id="catch-record" hidden></p>
+      <button type="button" class="primary" id="catch-close">Fiska vidare</button>
+    </div>
+  </div>
+
   <div id="login" class="overlay" hidden>
     <form id="login-form" class="card">
       <h2 class="big">Kransforsen - Pite Älv</h2>
@@ -85,7 +96,7 @@
   </div>
 
   <script>
-    for (const f of ['config', 'data', 'utils', 'storage', 'river', 'fish', 'line', 'fight', 'game']) {
+    for (const f of ['config', 'data', 'utils', 'storage', 'art', 'river', 'fish', 'line', 'fight', 'game']) {
       document.write('<script src="js/' + f + '.js?v=' + BUILD + '"><\/script>');
     }
   </script>

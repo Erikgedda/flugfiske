@@ -301,6 +301,7 @@ const Game = {
       const place = Store.addRecord(this.stretch.id,
         { name: this.player.name, player: this.player.key, species: f.species.name, weight: f.weight, fly: this.fly.name, date });
       if (place >= 0) this.say(`Topplistan! Plats ${place + 1} bland de största fiskarna i ${this.stretch.name}.`, '#ffe678', 4, true);
+      Catch.show(f, this.fly, place, this.stretch);
       this.checkUnlocks(true);
     } else {
       this.stats.lost++;
@@ -718,6 +719,29 @@ const HUD = {
   },
 };
 
+// ---------- catch card: a picture of the landed fish ----------
+const Catch = {
+  el: document.getElementById('catch'),
+  get open() { return !this.el.hidden; },
+  show(fish, fly, place, stretch) {
+    document.getElementById('catch-art').innerHTML = fishSVG(fish.species.id);
+    document.getElementById('catch-what').textContent = `${fish.species.name}, ${U.kg(fish.weight)} kg`;
+    document.getElementById('catch-fly').textContent = `Tagen på ${fly.name}`;
+    const rec = document.getElementById('catch-record');
+    rec.hidden = place < 0;
+    rec.textContent = place >= 0 ? `Topplistan! Plats ${place + 1} bland de största fiskarna i ${stretch.name}.` : '';
+    this.el.hidden = false;
+    this.shownAt = performance.now();
+  },
+  close() {
+    // A finger still held from reeling must not close the card the instant it appears.
+    if (performance.now() - this.shownAt < 400) return;
+    this.el.hidden = true;
+  },
+};
+document.getElementById('catch-close').addEventListener('click', () => Catch.close());
+Catch.el.addEventListener('click', e => { if (e.target === Catch.el) Catch.close(); });
+
 // ---------- name screen ----------
 const Login = {
   el: document.getElementById('login'),
@@ -793,6 +817,10 @@ document.getElementById('touch-tippet').addEventListener('click', () => { if (Ga
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 window.addEventListener('keydown', e => {
   if (!Game.player || e.target.tagName === 'INPUT') return; // typing a name is not playing
+  if (Catch.open) {
+    if (['Enter', ' ', 'Escape'].includes(e.key) && !e.repeat) { e.preventDefault(); Catch.close(); }
+    return;
+  }
   const k = e.key.toLowerCase();
   if (k === ' ') {
     e.preventDefault();

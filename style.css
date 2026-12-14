@@ -72,3 +72,14 @@ html.touch .buttons button { padding: 10px 8px; }
   #touch-bar button { min-height: 42px; font-size: 15px; flex: 1 1 40%; }
   #walk-left { order: 1; } #walk-right { order: 2; } #touch-mend { order: 3; } #touch-tippet { order: 4; }
 }
+
+/* ---------- catch card ---------- */
+.catch-card { align-items: center; text-align: center; max-height: 92dvh; overflow-y: auto; }
+#catch-art svg { width: min(320px, 78vw); height: auto; display: block; }
+#catch-what { font-size: 20px; font-weight: 600; color: #9fe39a; margin: 0; }
+#catch-record { color: #ffe678; font-weight: 600; margin: 0; }
+.catch-card button.primary { align-self: stretch; min-height: 44px; }
+@media (max-height: 560px) and (orientation: landscape) {
+  .catch-card { padding: 14px; gap: 6px; }
+  #catch-art svg { width: min(240px, 50vw); }
+}
