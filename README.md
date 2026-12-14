@@ -28,3 +28,7 @@ The game starts with a name screen. A new name starts from scratch; the same nam
 ## Controls
 
 Aim with the mouse, hold the left button to charge, release to cast. Right-click or M mends the line. Click or space strikes when the fly disappears in a rise. During the fight, hold to reel and release to give line. A/D walks along the bank, 1–6 changes fly (Åbo-puppan unlocks after 2 landed fish, Lars specialare after 4, Oskars "kan vara sik"-fluga after 6), T changes tippet, I toggles the debug view (current map, fish, take rates).
+
+### Touch screens
+
+On a phone or tablet the page switches to touch controls: hold a finger where the fly should land (drag to adjust), release to cast; tap the water to strike; hold to reel and release to give line. Buttons above the panel walk (◀ ▶), mend and change tippet; flies are picked in the panel. Landscape gives the river most of the screen; in portrait the panel sits under the river. Saves and the top list stay per browser, so a phone has its own players and top list.

@@ -4,6 +4,9 @@
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const W = CONFIG.world.width, H = CONFIG.world.height;
+// Touch screen (phone, tablet): bigger on-canvas text and touch wording in the hints.
+const TOUCH = window.matchMedia('(pointer: coarse)').matches;
+if (TOUCH) document.documentElement.classList.add('touch');
 
 const Game = {
   time: 0,
@@ -605,7 +608,14 @@ const Render = {
   },
 
   hint() {
-    const hints = {
+    const hints = TOUCH ? {
+      idle: 'Håll fingret där flugan ska landa, släpp för att kasta. ◀ ▶ går längs stranden.',
+      charging: 'Dra för att sikta, släpp när ringen ligger rätt.',
+      casting: '',
+      drifting: 'Mända: knappen Mända. Tryck när flugan försvinner = mothugg.',
+      take: 'Tryck när flugan försvinner i ett vak!',
+      fight: 'Håll fingret = veva. Släpp = ge lina när fisken rusar.',
+    } : {
       idle: 'Sikta med musen. Håll in vänster knapp för att ladda kastet, släpp för att kasta. A/D: gå längs stranden.',
       charging: 'Släpp när den gula ringen ligger där du vill. Längre kast sprider mer.',
       casting: '',
@@ -613,9 +623,11 @@ const Render = {
       take: 'Mothugg (klick/space) när flugan försvinner i ett vak.',
       fight: 'Håll vänster knapp eller space: veva in. Släpp: ge lina när fisken rusar.',
     };
-    ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, H - 26, W, 26);
-    ctx.fillStyle = '#e8eef2'; ctx.font = '13px system-ui';
-    ctx.fillText(hints[Game.state] || '', 12, H - 9);
+    const bh = TOUCH ? 40 : 26;
+    ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, H - bh, W, bh);
+    ctx.fillStyle = '#e8eef2'; ctx.font = TOUCH ? '21px system-ui' : '13px system-ui';
+    ctx.fillText(hints[Game.state] || '', 12, H - (TOUCH ? 13 : 9));
+    ctx.font = '13px system-ui';
     if (Game.state === 'drifting') {
       const x = W - 220, y = H - 20;
       ctx.fillStyle = '#e8eef2'; ctx.fillText('Drift', x - 40, y + 10);
@@ -629,11 +641,12 @@ const Render = {
     const m = Game.message;
     if (!m) return;
     const a = Math.min(1, (m.time - m.t) / 0.5);
-    ctx.font = '600 16px system-ui';
-    const w = ctx.measureText(m.text).width + 28;
+    const fs = TOUCH ? 26 : 16;
+    ctx.font = `600 ${fs}px system-ui`;
+    const w = Math.min(W - 20, ctx.measureText(m.text).width + 28);
     ctx.globalAlpha = a;
-    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(W / 2 - w / 2, 14, w, 32);
-    ctx.fillStyle = m.color; ctx.textAlign = 'center'; ctx.fillText(m.text, W / 2, 36);
+    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(W / 2 - w / 2, 14, w, fs * 2);
+    ctx.fillStyle = m.color; ctx.textAlign = 'center'; ctx.fillText(m.text, W / 2, 14 + fs * 1.35, W - 40);
     ctx.textAlign = 'left'; ctx.globalAlpha = 1;
   },
 
@@ -739,14 +752,44 @@ function toCanvas(e) {
   const r = canvas.getBoundingClientRect();
   return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
 }
-canvas.addEventListener('mousemove', e => { const p = toCanvas(e); Game.mouse.x = p.x; Game.mouse.y = p.y; });
-canvas.addEventListener('mousedown', e => {
+// Pointer events cover mouse and touch alike: a finger down is a left-button press at that spot.
+let activePointer = null;
+canvas.addEventListener('pointermove', e => {
+  if (activePointer !== null && e.pointerId !== activePointer) return;
+  if (e.pointerType !== 'mouse' && activePointer === null) return;
+  const p = toCanvas(e); Game.mouse.x = p.x; Game.mouse.y = p.y;
+});
+canvas.addEventListener('pointerdown', e => {
+  if (activePointer !== null) return; // ignore a second finger
   const p = toCanvas(e); Game.mouse.x = p.x; Game.mouse.y = p.y;
   if (!Game.player) return;
-  if (e.button === 0) { Game.mouse.down = true; Game.press(); }
-  else if (e.button === 2) Game.mend();
+  if (e.button === 0) {
+    e.preventDefault();
+    activePointer = e.pointerId;
+    Game.mouse.down = true; Game.press();
+  } else if (e.button === 2) Game.mend();
 });
-window.addEventListener('mouseup', e => { if (e.button === 0 && Game.player) { Game.mouse.down = false; Game.release(); } });
+function pointerEnd(e) {
+  if (e.pointerId !== activePointer) return;
+  activePointer = null;
+  if (!Game.player) return;
+  Game.mouse.down = false; Game.release();
+}
+window.addEventListener('pointerup', pointerEnd);
+window.addEventListener('pointercancel', pointerEnd);
+
+// On-screen buttons for touch screens: hold ◀ ▶ to walk, tap Mända to mend.
+function holdKey(id, key) {
+  const b = document.getElementById(id);
+  const on = e => { e.preventDefault(); Game.keys[key] = true; };
+  const off = () => { Game.keys[key] = false; };
+  b.addEventListener('pointerdown', on);
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, off);
+}
+holdKey('walk-left', 'a');
+holdKey('walk-right', 'd');
+document.getElementById('touch-mend').addEventListener('click', () => { if (Game.player) Game.mend(); });
+document.getElementById('touch-tippet').addEventListener('click', () => { if (Game.player) Game.toggleTippet(); });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 window.addEventListener('keydown', e => {
   if (!Game.player || e.target.tagName === 'INPUT') return; // typing a name is not playing
@@ -764,7 +807,7 @@ window.addEventListener('keydown', e => {
   if (k === 'i') Game.debug = !Game.debug;
 });
 window.addEventListener('keyup', e => { Game.keys[e.key.toLowerCase()] = false; });
-window.addEventListener('blur', () => { Game.keys = {}; Game.mouse.down = false; });
+window.addEventListener('blur', () => { Game.keys = {}; Game.mouse.down = false; activePointer = null; });
 
 // ---------- main loop ----------
 let last = performance.now();
