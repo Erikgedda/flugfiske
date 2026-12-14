@@ -4,6 +4,10 @@ const FLIES = [
   { id: 'olive_dun', name: 'Olive Dun #16', imitates: 'mayfly', color: '#a9b86a', note: 'Imiterar dagsländor' },
   { id: 'elk_caddis', name: 'Elk Hair Caddis #14', imitates: 'caddis', color: '#c79a5c', note: 'Imiterar nattsländor' },
   { id: 'griffiths_gnat', name: "Griffith's Gnat #20", imitates: 'midge', color: '#2e2e2e', note: 'Imiterar fjädermygg' },
+  // bigFishBonus: take-rate multiplier is 1 + bigFishBonus * (fish size within its species, 0..1).
+  // unlock: { landed: n } = unlocked after n landed fish.
+  { id: 'abo_puppa', name: 'Åbo-puppan', imitates: 'caddis', color: '#5f8a4a', note: 'Nattsländepuppa, extra bra på stora fiskar',
+    bigFishBonus: 1.0, unlock: { landed: 2 } },
 ];
 
 const SPECIES = [

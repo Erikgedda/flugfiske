@@ -22,4 +22,4 @@ Claude's built-in browser pane does not load local script files, so it needs a s
 
 ## Controls
 
-Aim with the mouse, hold the left button to charge, release to cast. Right-click or M mends the line. Click or space strikes when the fly disappears in a rise. During the fight, hold to reel and release to give line. A/D walks along the bank, 1–3 changes fly, T changes tippet, I toggles the debug view (current map, fish, take rates).
+Aim with the mouse, hold the left button to charge, release to cast. Right-click or M mends the line. Click or space strikes when the fly disappears in a rise. During the fight, hold to reel and release to give line. A/D walks along the bank, 1–4 changes fly (Åbo-puppan unlocks after 2 landed fish), T changes tippet, I toggles the debug view (current map, fish, take rates).

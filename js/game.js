@@ -95,7 +95,21 @@ const Game = {
     this.say('Ta in linan innan du byter.', '#ffd27a');
     return false;
   },
-  selectFly(i) { if (i < FLIES.length && this.canChangeTackle()) { this.flyIdx = i; HUD.update(); } },
+  isUnlocked(fly) { return !fly.unlock || this.stats.landed >= fly.unlock.landed; },
+  selectFly(i) {
+    if (i >= FLIES.length) return;
+    const fly = FLIES[i];
+    if (!this.isUnlocked(fly)) { this.say(`${fly.name} låses upp när du har landat ${fly.unlock.landed} fiskar.`, '#ffd27a'); return; }
+    if (this.canChangeTackle()) { this.flyIdx = i; HUD.update(); }
+  },
+  // Announce flies whose unlock condition was just met.
+  checkUnlocks(landedBefore) {
+    for (const fly of FLIES) {
+      if (fly.unlock && landedBefore < fly.unlock.landed && this.stats.landed >= fly.unlock.landed) {
+        this.say(`Ny fluga upplåst: ${fly.name}! ${fly.note}.`, '#ffe678', 4.5);
+      }
+    }
+  },
   toggleTippet() { if (this.canChangeTackle()) { this.tippetIdx = (this.tippetIdx + 1) % GEAR.tippets.length; HUD.update(); } },
 
   // ---------- cast ----------
@@ -241,6 +255,7 @@ const Game = {
       this.respawns.push({ at: this.time + CONFIG.fish.respawnTime });
       this.addSplash(this.fight.pos.x, this.fight.pos.y, 8);
       this.say(`I håven! ${f.species.name}, ${U.kg(f.weight)} kg`, '#9fe39a', 3.5);
+      this.checkUnlocks(this.stats.landed - 1);
     } else {
       this.stats.lost++;
       f.hooked = false;
@@ -617,7 +632,12 @@ const HUD = {
     this.update();
   },
   update() {
-    [...document.getElementById('flies').children].forEach((b, i) => b.classList.toggle('active', i === Game.flyIdx));
+    [...document.getElementById('flies').children].forEach((b, i) => {
+      const fly = FLIES[i], open = Game.isUnlocked(fly);
+      b.classList.toggle('active', i === Game.flyIdx);
+      b.classList.toggle('locked', !open);
+      b.querySelector('small').textContent = open ? fly.note : `Låst: landa ${fly.unlock.landed} fiskar (${Game.stats.landed}/${fly.unlock.landed})`;
+    });
     [...document.getElementById('tippets').children].forEach((b, i) => b.classList.toggle('active', i === Game.tippetIdx));
     const h = Game.hatch;
     document.getElementById('hatch').innerHTML =

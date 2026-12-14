@@ -8,6 +8,7 @@ class Fish {
     const [wmin, wmax] = this.species.weight;
     const r = Math.pow(Math.random(), this.species.weightSkew); // many small, few big
     this.weight = wmin + (wmax - wmin) * r;
+    this.sizeShare = r; // 0 = smallest of its species, 1 = biggest
     this.wariness = U.clamp(this.species.wariness + CONFIG.fish.warinessPerSize * r + U.rand(-0.05, 0.05), 0.05, 0.95);
     this.x = lie.x; this.y = lie.y;
     this.eating = hatch.insect;
@@ -45,7 +46,9 @@ class Fish {
     if (d > T.feedRadius * 2.5) return (this.takeRate = 0);
     let distF = Math.exp(-(d * d) / (T.feedRadius * T.feedRadius));
     if (dx < 0) distF *= T.upstreamBonus;
-    const match = fly.imitates === this.eating ? T.match.exact : T.match.none;
+    const match = fly.imitates === this.eating
+      ? T.match.exact * (1 + (fly.bigFishBonus || 0) * this.sizeShare)
+      : T.match.none;
     const drift = Math.pow(naturalness, T.dragExponent);
     const wary = 1 - T.warinessWeight * this.wariness;
     const tippetF = U.lerp(1, tippet.stealth, this.wariness);

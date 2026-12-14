@@ -18,3 +18,4 @@ small { display: block; color: #8fa3b3; font-size: 12px; }
 #catches li { margin-bottom: 4px; }
 #catches li.empty { list-style: none; margin-left: -20px; color: #8fa3b3; }
 .help p { margin: 0 0 4px; font-size: 12px; }
+.buttons button.locked { opacity: 0.5; cursor: not-allowed; }
