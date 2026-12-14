@@ -70,3 +70,34 @@ function fishSVG(speciesId) {
   <path d="M37,73 Q46,78 56,76" fill="none" stroke="#2229" stroke-width="2" stroke-linecap="round"/>
 </svg>`;
 }
+
+// Gear pictures for the upgrade card. `big` draws the upgraded version (longer rod, brighter line).
+function rodSVG(big) {
+  const len = big ? 290 : 220, tipX = 20 + len;
+  const blank = big ? '#5b8cc0' : '#a0764a';
+  const guides = [0.35, 0.5, 0.63, 0.75, 0.86, 0.95].map(t => {
+    const x = 20 + 70 + (len - 70) * t, y = 96 - (96 - 30) * (x - 20) / len;
+    return `<circle cx="${x.toFixed(1)}" cy="${(y + 3).toFixed(1)}" r="2.2" fill="none" stroke="#cfd8df" stroke-width="1.2"/>`;
+  }).join('');
+  return `<svg viewBox="0 0 320 130" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="160" cy="122" rx="130" ry="5" fill="#0003"/>
+  <path d="M20,98 L${tipX},29.5 L${tipX},32 L20,108 Z" fill="${blank}" stroke="#1118" stroke-width="1"/>
+  ${guides}
+  <rect x="16" y="88" width="58" height="16" rx="7" transform="rotate(${-Math.atan2(70, len) * 180 / Math.PI} 20 96)" fill="#d8b68a" stroke="#6b5233" stroke-width="1.5"/>
+  <circle cx="44" cy="112" r="14" fill="#9aa7b6" stroke="#3a4450" stroke-width="2"/>
+  <circle cx="44" cy="112" r="5" fill="#3a4450"/>
+  <path d="M${tipX},31 Q${tipX + 10},70 ${tipX - 30},110" fill="none" stroke="#e8d36a" stroke-width="1.5"/>
+</svg>`;
+}
+
+function lineSVG(big) {
+  const c = big ? '#f2a03a' : '#b9c48a';
+  const loops = [0, 1, 2, 3, 4, 5].map(i =>
+    `<ellipse cx="160" cy="66" rx="${70 - i * 9}" ry="${40 - i * 5}" fill="none" stroke="${c}" stroke-width="3" opacity="${1 - i * 0.08}"/>`).join('');
+  return `<svg viewBox="0 0 320 130" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="160" cy="122" rx="110" ry="5" fill="#0003"/>
+  ${loops}
+  <path d="M230,66 C260,70 270,96 300,100" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>
+  ${big ? '<path d="M60,20 l6,6 M66,20 l-6,6 M254,24 l6,6 M260,24 l-6,6" stroke="#ffe678" stroke-width="2"/>' : ''}
+</svg>`;
+}

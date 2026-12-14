@@ -162,7 +162,7 @@ const Game = {
       for (const g of list) {
         if (!g.unlock || this.isUnlocked(g) || this.stats.landed < g.unlock.landed) continue;
         this.player.unlocked.push(g.id);
-        if (announce) this.say(`${kind}: ${g.name} – ${g.note}!`, '#ffe678', 5, true);
+        if (announce) { this.say(`${kind}: ${g.name} – ${g.note}!`, '#ffe678', 5, true); Catch.showGear(g, kind); }
       }
     }
     Store.save();
@@ -323,7 +323,7 @@ const Game = {
       const announce = place => {
         if (place < 0) return;
         this.say(`Topplistan! Plats ${place + 1} bland de största fiskarna i ${stretch.name}.`, '#ffe678', 4, true);
-        Catch.setRecord(place, stretch);
+        if (Catch.kind === 'fish') Catch.setRecord(place, stretch);
       };
       Catch.show(f, this.fly, -1, stretch);
       if (Shared.enabled) Shared.submit(stretch.id, entry).then(p => announce(p === null ? localPlace : p));
@@ -764,13 +764,27 @@ const HUD = {
 // ---------- catch card: a picture of the landed fish ----------
 const Catch = {
   el: document.getElementById('catch'),
+  queue: [],        // cards waiting while another one is open (e.g. an upgrade right after a catch)
+  kind: null,       // 'fish' or 'gear': what the open card shows
   get open() { return !this.el.hidden; },
   show(fish, fly, place, stretch) {
-    document.getElementById('catch-art').innerHTML = fishSVG(fish.species.id);
-    document.getElementById('catch-what').textContent = `${fish.species.name}, ${U.kg(fish.weight)} kg`;
-    document.getElementById('catch-fly').textContent = `Tagen på ${fly.name}`;
-    const rec = document.getElementById('catch-record');
-    this.setRecord(place, stretch);
+    this.present({ kind: 'fish', art: fishSVG(fish.species.id), title: 'I håven!',
+      what: `${fish.species.name}, ${U.kg(fish.weight)} kg`, sub: `Tagen på ${fly.name}`, place, stretch });
+  },
+  // An upgraded rod or line. kind is 'Nytt spö' or 'Ny lina'.
+  showGear(gear, kind) {
+    const art = kind === 'Nytt spö' ? rodSVG(true) : lineSVG(true);
+    const note = gear.note.charAt(0).toUpperCase() + gear.note.slice(1) + '.';
+    this.present({ kind: 'gear', art, title: `${kind}!`, what: gear.name, sub: note, place: -1 });
+  },
+  present(card) {
+    if (this.open) { this.queue.push(card); return; }
+    this.kind = card.kind;
+    document.getElementById('catch-art').innerHTML = card.art;
+    document.getElementById('catch-title').textContent = card.title;
+    document.getElementById('catch-what').textContent = card.what;
+    document.getElementById('catch-fly').textContent = card.sub;
+    this.setRecord(card.place, card.stretch);
     this.el.hidden = false;
     this.shownAt = performance.now();
   },
@@ -783,6 +797,7 @@ const Catch = {
     // A finger still held from reeling must not close the card the instant it appears.
     if (performance.now() - this.shownAt < 400) return;
     this.el.hidden = true;
+    if (this.queue.length) this.present(this.queue.shift());
   },
 };
 document.getElementById('catch-close').addEventListener('click', () => Catch.close());
