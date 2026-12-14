@@ -39,9 +39,10 @@ const Shared = {
     return this.list;
   },
 
-  // Saves a landed fish and returns its place on the shared list (0-based), or -1.
+  // Saves a landed fish and returns its place on the shared list (0-based), -1 if it did not
+  // make the list, or null if the database could not be reached.
   async submit(stretchId, entry) {
-    if (!this.enabled) return -1;
+    if (!this.enabled) return null;
     try {
       const res = await fetch(this.endpoint(), {
         method: 'POST',
@@ -52,12 +53,12 @@ const Shared = {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const [row] = await res.json();
       const list = await this.refresh(stretchId);
-      return list ? list.findIndex(r => r.id === row.id) : -1;
+      return list && !this.failed ? list.findIndex(r => r.id === row.id) : null;
     } catch (e) {
       console.warn('Kunde inte spara till den gemensamma topplistan', e);
       this.failed = true;
       HUD.update();
-      return -1;
+      return null;
     }
   },
 

@@ -308,7 +308,7 @@ const Game = {
         Catch.setRecord(place, stretch);
       };
       Catch.show(f, this.fly, -1, stretch);
-      if (Shared.enabled) Shared.submit(stretch.id, entry).then(announce);
+      if (Shared.enabled) Shared.submit(stretch.id, entry).then(p => announce(p === null ? localPlace : p));
       else announce(localPlace);
       this.checkUnlocks(true);
     } else {

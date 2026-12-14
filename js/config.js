@@ -138,7 +138,7 @@ const CONFIG = {
 
   // Shared top list in Supabase. Leave url/key empty to use only the local list.
   // The key is the project's public (publishable/anon) key: it is meant to sit in web pages.
-  shared: { url: '', key: '', refreshEvery: 60 },
+  shared: { url: 'https://etsbggbnvjifdiewzdlv.supabase.co', key: 'sb_publishable_tH26hzNBICCVDJByUZQmvw_eBs9Wn6R', refreshEvery: 60 },
 
   ui: { messageTime: 2.8 },
 };
