@@ -19,6 +19,7 @@ class Fight {
     this.t = 0;
     this.events = []; // 'jump', 'run' – read by the game for effects
     this.firstRunAt = F.firstRunDelay; // the fish feels the hook, then bolts
+    this.lastRunChecked = false;       // big fish may make one hard run near land
   }
 
   get tensionNorm() { return this.tension / this.tippet.strength; }
@@ -30,6 +31,22 @@ class Fight {
     const angleTarget = U.clamp(this.angle + U.rand(-0.9, 0.9) + 0.2, -Math.PI + 0.2, -0.2);
     this.run = { t: 0, dur, force: U.randRange(F.runForce) * boost, angleTarget };
     this.events.push(Math.random() < this.fish.species.jumpChance ? 'jump' : 'run');
+  }
+
+  // One hard run straight out, building up over a short ramp. Reeling through it breaks thin tippet.
+  startLastRun() {
+    const L = CONFIG.fight.lastRun;
+    this.run = { t: 0, dur: U.randRange(L.duration), force: L.force, ramp: L.ramp, vigorFloor: L.vigorFloor,
+                 angleTarget: -Math.PI / 2 + U.rand(-0.5, 0.5), last: true };
+    this.events.push('lastRun');
+  }
+
+  maybeLastRun() {
+    const L = CONFIG.fight.lastRun, w = this.fish.weight;
+    if (this.lastRunChecked || this.dist > L.distance) return;
+    this.lastRunChecked = true;
+    if (w < L.minWeight) return;
+    if (Math.random() < Math.min(0.9, L.chance + L.chancePerKg * (w - L.minWeight))) this.startLastRun();
   }
 
   update(dt, reeling, tip) {
@@ -44,9 +61,11 @@ class Fight {
       this.startRun();
     }
 
-    const vigor = 0.35 + 0.65 * this.stamina;
+    this.maybeLastRun();
+    const vigor = Math.max(0.35 + 0.65 * this.stamina, (this.run && this.run.vigorFloor) || 0);
+    const ramp = this.run && this.run.ramp ? Math.min(1, this.run.t / this.run.ramp) : 1;
     const pull = this.run
-      ? this.base * this.run.force * vigor
+      ? this.base * this.run.force * vigor * ramp
       : this.base * F.idlePull * vigor * (1 + 0.5 * Math.sin(this.t * 13)); // head shakes
     const target = reeling ? pull + F.reelPull : pull * F.reelDragFactor;
     this.tension += (target - this.tension) * Math.min(1, F.tensionResponse * dt);

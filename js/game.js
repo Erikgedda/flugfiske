@@ -276,6 +276,7 @@ const Game = {
     const result = fg.update(dt, reeling, this.rodTip(fg.pos));
     for (const ev of fg.events) {
       if (ev === 'jump') { this.addSplash(fg.pos.x, fg.pos.y, 10); this.say('Den hoppar!', '#fff', 1.2); }
+      else if (ev === 'lastRun') { this.addSplash(fg.pos.x, fg.pos.y, 14); this.say('Den gör en rejäl rusning – släpp och ge lina!', '#ff9a7a', 2.2); }
       else this.addRing(fg.pos.x, fg.pos.y, 18, 0.8, 0.8, 2);
     }
     fg.events.length = 0;
@@ -576,19 +577,23 @@ const Render = {
     this.fishShape(fg.pos.x, fg.pos.y, len, Math.atan2(fg.pos.y - tip.y, fg.pos.x - tip.x), fg.fish.species.color, 0.85);
 
     // tension meter
-    const F = CONFIG.fight, mx = W - 130, my = 110, mh = 330, mw = 26, scale = 1.25;
+    // The meter shows real force on a fixed scale, so the thin tippet's breaking point sits lower (more red).
+    const F = CONFIG.fight, mx = W - 130, my = 110, mh = 330, mw = 26;
+    const str = fg.tippet.strength;
+    const scale = Math.max(...GEAR.tippets.map(t => t.strength)) * F.meterHeadroom;
     const yAt = v => my + mh - (v / scale) * mh;
     ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(mx - 10, my - 34, mw + 92, mh + 70);
-    ctx.fillStyle = '#5a6b7a'; ctx.fillRect(mx, yAt(F.slackThreshold), mw, yAt(0) - yAt(F.slackThreshold));
-    ctx.fillStyle = '#3f9a52'; ctx.fillRect(mx, yAt(0.85), mw, yAt(F.slackThreshold) - yAt(0.85));
-    ctx.fillStyle = '#d9a23a'; ctx.fillRect(mx, yAt(1), mw, yAt(0.85) - yAt(1));
-    ctx.fillStyle = '#c0392b'; ctx.fillRect(mx, yAt(scale), mw, yAt(1) - yAt(scale));
-    const ty = yAt(U.clamp(tn, 0, scale));
+    ctx.fillStyle = '#5a6b7a'; ctx.fillRect(mx, yAt(F.slackThreshold * str), mw, yAt(0) - yAt(F.slackThreshold * str));
+    ctx.fillStyle = '#3f9a52'; ctx.fillRect(mx, yAt(0.85 * str), mw, yAt(F.slackThreshold * str) - yAt(0.85 * str));
+    ctx.fillStyle = '#d9a23a'; ctx.fillRect(mx, yAt(str), mw, yAt(0.85 * str) - yAt(str));
+    ctx.fillStyle = '#c0392b'; ctx.fillRect(mx, yAt(scale), mw, yAt(str) - yAt(scale));
+    const ty = yAt(U.clamp(fg.tension, 0, scale));
     ctx.fillStyle = '#fff'; ctx.fillRect(mx - 6, ty - 2, mw + 12, 4);
     ctx.fillStyle = '#fff'; ctx.font = '12px system-ui';
     ctx.fillText('Spänning', mx - 4, my - 18);
-    ctx.fillText('brister', mx + mw + 4, yAt(1.1) + 4);
-    ctx.fillText('slak', mx + mw + 4, yAt(0.06) + 4);
+    ctx.fillText('brister', mx + mw + 4, yAt((str + scale) / 2) + 4);
+    ctx.fillText('slak', mx + mw + 4, yAt(F.slackThreshold * str / 2) + 4);
+    ctx.fillStyle = '#cfd8df'; ctx.fillText(fg.tippet.name.replace('Tafs ', ''), mx - 4, my + mh + 16);
     // stamina
     const sx = mx + mw + 56;
     ctx.fillStyle = '#333'; ctx.fillRect(sx, my, 10, mh);
