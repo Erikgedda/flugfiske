@@ -766,8 +766,15 @@ let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  Game.update(dt);
-  Render.frame();
+  try {
+    Game.update(dt);
+    Render.frame();
+  } catch (err) {
+    // Never let one error freeze the game: log it, take the line in and keep the river running.
+    console.error(err);
+    Game.resetTackle();
+    Game.say(`Något gick fel och linan togs in (${err.message}).`, '#ff9a7a', 5);
+  }
   requestAnimationFrame(loop);
 }
 Game.init();

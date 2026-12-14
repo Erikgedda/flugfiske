@@ -3,7 +3,11 @@
 <head>
   <meta charset="utf-8">
   <title>Kransforsen - Pite Älv · Flugfiske</title>
-  <link rel="stylesheet" href="style.css">
+  <script>
+    // Cache-busting: every page load fetches fresh files, so an edit never runs against an old cached copy.
+    window.BUILD = Date.now();
+    document.write('<link rel="stylesheet" href="style.css?v=' + BUILD + '">');
+  </script>
 </head>
 <body>
   <header id="top">
@@ -63,14 +67,10 @@
     </form>
   </div>
 
-  <script src="js/config.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/utils.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/river.js"></script>
-  <script src="js/fish.js"></script>
-  <script src="js/line.js"></script>
-  <script src="js/fight.js"></script>
-  <script src="js/game.js"></script>
+  <script>
+    for (const f of ['config', 'data', 'utils', 'storage', 'river', 'fish', 'line', 'fight', 'game']) {
+      document.write('<script src="js/' + f + '.js?v=' + BUILD + '"><\/script>');
+    }
+  </script>
 </body>
 </html>
