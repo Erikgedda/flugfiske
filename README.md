@@ -4,13 +4,9 @@ Top-down fly-fishing game in plain HTML5 Canvas and JavaScript. No build step.
 
 ## Run
 
-Browsers block local script files in some previews, so serve the folder:
+Double-click `index.html`, or run `open index.html`. No server is needed in an ordinary browser.
 
-```bash
-python3 -m http.server 8765 --bind 127.0.0.1
-```
-
-Then open http://localhost:8765. Opening `index.html` directly also works in an ordinary browser.
+Claude's built-in browser pane does not load local script files, so it needs a server. The `flugfiske` entry in `.claude/launch.json` starts one at http://localhost:8765. That server only runs while the Claude session that started it is running.
 
 ## Files
 
