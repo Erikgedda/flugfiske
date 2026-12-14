@@ -15,6 +15,7 @@ Claude's built-in browser pane does not load local script files, so it needs a s
 | `js/config.js` | Every tuning number (current, cast, drift, take, strike, spook, fight) |
 | `js/data.js` | Content lists: `FLIES`, `SPECIES`, `GEAR` (rods, tippets), `HATCHES`, `STRETCHES` |
 | `js/storage.js` | `Store`: players (catches, stats, unlocked flies) and the top list per stretch, in localStorage key `flugfiske.v1` |
+| `js/art.js` | `fishSVG(speciesId)`: cartoon side-view of each species, shown on the catch card |
 | `js/river.js` | Banks, stones, the current map `flowAt(x, y)`, lie finder, flow streaks |
 | `js/fish.js` | `Fish`: lie, species, weight, wariness, rises, take-rate formula |
 | `js/line.js` | `FlyLine`: the line as a chain of points carried by the current (drag, mending) |
