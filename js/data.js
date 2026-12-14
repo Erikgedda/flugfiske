@@ -17,7 +17,7 @@ const FLIES = [
     smallFishBonus: 3.0, bonusSpecies: ['grayling'], unlock: { landed: 6 } },
   // dragForgiveness: share of the drag the fish ignore (0 = none, 1 = all). A foam fly that
   // skitters like a running caddis still looks alive when the line drags it.
-  { id: 'gedda_foam', name: 'Geddas ostoppbara foam-fluga', imitates: 'caddis', color: '#e07a2e',
+  { id: 'gedda_foam', name: 'Eriks foam-fluga', imitates: 'caddis', color: '#e07a2e',
     note: 'Nattsländeimitation i foam, extra bra på stora fiskar och tål mycket drag',
     bigFishBonus: 1.0, dragForgiveness: 0.6, unlock: { landed: 20 } },
 ];
