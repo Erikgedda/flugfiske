@@ -52,7 +52,10 @@ class Fish {
     const drift = Math.pow(naturalness, T.dragExponent);
     const wary = 1 - T.warinessWeight * this.wariness;
     const tippetF = U.lerp(1, tippet.stealth, this.wariness);
-    const flyF = fly.takeMultiplier || 1;
+    let flyF = fly.takeMultiplier || 1;
+    if (fly.smallFishBonus && (!fly.bonusSpecies || fly.bonusSpecies.includes(this.species.id))) {
+      flyF *= 1 + fly.smallFishBonus * (1 - this.sizeShare);
+    }
     return (this.takeRate = T.baseRate * distF * match * drift * wary * tippetF * flyF);
   }
 }

@@ -11,6 +11,10 @@ const FLIES = [
   // takeMultiplier: multiplies the whole take rate, for every fish.
   { id: 'lars_special', name: 'Lars specialare', imitates: 'mayfly', color: '#d6b04a', note: 'Dagsländeimitation, effektivare än Olive Dun',
     takeMultiplier: 1.5, unlock: { landed: 4 } },
+  // smallFishBonus: take-rate multiplier is 1 + smallFishBonus * (1 - fish size within its species),
+  // applied only to the species listed in bonusSpecies.
+  { id: 'oskar_sik', name: 'Oskars "kan vara sik"-fluga', imitates: 'midge', color: '#5a5f6e', note: 'Fjädermyggsimitation, mycket effektiv på liten harr',
+    smallFishBonus: 3.0, bonusSpecies: ['grayling'], unlock: { landed: 6 } },
 ];
 
 // River stretches. The game plays the first one; more come with the career layer.
