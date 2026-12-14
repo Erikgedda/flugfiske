@@ -714,6 +714,7 @@ const HUD = {
     document.getElementById('hatch').innerHTML =
       `<span class="swatch" style="background:${h.color}"></span><b>${h.name}</b><br><small>${h.hint}. Fiskarna äter det som kläcker – matcha med rätt fluga.</small>`;
     document.getElementById('player-name').textContent = Game.player ? Game.player.name : '–';
+    document.documentElement.classList.toggle('no-player', !Game.player); // no game buttons on the name screen
     const s = Game.stats;
     document.getElementById('stats').textContent = `Kast ${s.casts} · Hugg ${s.takes} · Landade ${s.landed} · Tappade ${s.lost}`;
     document.getElementById('catches').innerHTML = Game.catches.length
