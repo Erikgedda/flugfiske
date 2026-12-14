@@ -216,12 +216,13 @@ const Game = {
     this.naturalness += (raw - this.naturalness) * Math.min(1, D.dragSmoothing * dt);
     this.driftTime += dt;
 
+    const seen = 1 - (1 - this.naturalness) * (1 - (this.fly.dragForgiveness || 0)); // drag as the fish see it
     for (const f of this.fish) {
       const rate = f.computeTakeRate(this.fly, fly, this.naturalness, this.tippet, this.time);
       if (rate > 0 && Math.random() < 1 - Math.exp(-rate * dt)) { this.startTake(f); return; }
-      if (!f.hooked && !f.isSpooked(this.time) && this.naturalness < 0.5 &&
+      if (!f.hooked && !f.isSpooked(this.time) && seen < 0.5 &&
           U.dist(f, fly) < CONFIG.take.feedRadius * 1.5 &&
-          Math.random() < S.dragSpookRate * f.wariness * (1 - this.naturalness) * dt) {
+          Math.random() < S.dragSpookRate * f.wariness * (1 - seen) * dt) {
         f.spook(this.time); this.addBolt(f);
         this.say('Fisken såg att flugan draggade och skrämdes.', '#ff9a7a');
       }

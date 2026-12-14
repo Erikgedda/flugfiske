@@ -49,7 +49,8 @@ class Fish {
     const match = fly.imitates === this.eating
       ? T.match.exact * (1 + (fly.bigFishBonus || 0) * this.sizeShare)
       : T.match.none;
-    const drift = Math.pow(naturalness, T.dragExponent);
+    const seen = 1 - (1 - naturalness) * (1 - (fly.dragForgiveness || 0)); // drag as the fish sees it
+    const drift = Math.pow(seen, T.dragExponent);
     const wary = 1 - T.warinessWeight * this.wariness;
     const tippetF = U.lerp(1, tippet.stealth, this.wariness);
     let flyF = fly.takeMultiplier || 1;

@@ -15,6 +15,11 @@ const FLIES = [
   // applied only to the species listed in bonusSpecies.
   { id: 'oskar_sik', name: 'Oskars "kan vara sik"-fluga', imitates: 'midge', color: '#5a5f6e', note: 'Fjädermyggsimitation, mycket effektiv på liten harr',
     smallFishBonus: 3.0, bonusSpecies: ['grayling'], unlock: { landed: 6 } },
+  // dragForgiveness: share of the drag the fish ignore (0 = none, 1 = all). A foam fly that
+  // skitters like a running caddis still looks alive when the line drags it.
+  { id: 'gedda_foam', name: 'Geddas ostoppbara foam-fluga', imitates: 'caddis', color: '#e07a2e',
+    note: 'Nattsländeimitation i foam, extra bra på stora fiskar och tål mycket drag',
+    bigFishBonus: 1.0, dragForgiveness: 0.6, unlock: { landed: 20 } },
 ];
 
 // River stretches. The game plays the first one; more come with the career layer.

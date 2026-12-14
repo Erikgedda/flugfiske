@@ -30,7 +30,7 @@ The game starts with a name screen. A new name starts from scratch; the same nam
 
 ## Controls
 
-Aim with the mouse, hold the left button to charge, release to cast. Right-click or M mends the line. Click or space strikes when the fly disappears in a rise. During the fight, hold to reel and release to give line. A/D walks along the bank, 1–6 changes fly (Åbo-puppan unlocks after 2 landed fish, Lars specialare after 4, Oskars "kan vara sik"-fluga after 6), T changes tippet, I toggles the debug view (current map, fish, take rates).
+Aim with the mouse, hold the left button to charge, release to cast. Right-click or M mends the line. Click or space strikes when the fly disappears in a rise. During the fight, hold to reel and release to give line. A/D walks along the bank, 1–7 changes fly (Åbo-puppan unlocks after 2 landed fish, Lars specialare after 4, Oskars "kan vara sik"-fluga after 6, Geddas ostoppbara foam-fluga after 20), T changes tippet, I toggles the debug view (current map, fish, take rates).
 
 ### Touch screens
 
