@@ -118,10 +118,11 @@ const CONFIG = {
       distance: 110,       // px from the rod tip where it can happen (about 5.5 m)
       chance: 0.4,         // chance for a fish of minWeight ...
       chancePerKg: 0.2,    // ... plus this per kg above it (max 0.9)
-      force: 2.6,          // pull, as a multiple of base pull
+      force: 3.0,          // pull, as a multiple of base pull
       vigorFloor: 0.75,    // even a tired fish pulls at least this hard in the last run
       ramp: 0.35,          // s for the pull to build up: your time to release
-      duration: [1.6, 2.6],
+      reelPenalty: 3.0,    // reeling against this run adds reelPull × this (cranking against a fish taking line)
+      duration: [2.2, 3.4],
     },
     meterHeadroom: 1.25,   // tension meter top = strongest tippet × this; thin tippet shows more red
     staminaDrain: 0.11,

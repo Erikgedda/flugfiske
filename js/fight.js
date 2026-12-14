@@ -67,7 +67,8 @@ class Fight {
     const pull = this.run
       ? this.base * this.run.force * vigor * ramp
       : this.base * F.idlePull * vigor * (1 + 0.5 * Math.sin(this.t * 13)); // head shakes
-    const target = reeling ? pull + F.reelPull : pull * F.reelDragFactor;
+    const reelExtra = F.reelPull * (this.run && this.run.last ? F.lastRun.reelPenalty : 1);
+    const target = reeling ? pull + reelExtra : pull * F.reelDragFactor;
     this.tension += (target - this.tension) * Math.min(1, F.tensionResponse * dt);
     const tn = this.tensionNorm;
 
