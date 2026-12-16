@@ -41,7 +41,7 @@ const GEAR = {
   // Rods and lines are upgrades: the player always fishes with the best one unlocked.
   // unlock: { landed: n } = unlocked after n landed fish. note: shown when it unlocks.
   rods: [
-    { id: 'rod_start', name: 'Startspö 8 fot klass 4', maxCast: 290, note: 'når ungefär halvvägs över älven' },
+    { id: 'rod_start', name: 'Startspö 8 fot klass 4', maxCast: 325, note: 'når lite mer än halvvägs över älven' },
     { id: 'rod_9ft_5', name: 'Spö 9 fot klass 5', maxCast: 560, unlock: { landed: 5 }, note: 'nu når du över hela älven' },
   ],
   // spookFactor: scales the chance that line landing over a fish spooks it.
