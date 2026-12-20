@@ -33,8 +33,18 @@ const SPECIES = [
     power: 1.0, stamina: 1.0, riseRate: 1.0, jumpChance: 0.15, lies: ['stone', 'seam'], abundance: 2, color: '#8a6a3a' },
   { id: 'grayling', name: 'Harr', weight: [0.2, 1.3], weightSkew: 1.6, wariness: 0.35,
     power: 0.75, stamina: 0.75, riseRate: 1.5, jumpChance: 0.05, lies: ['seam', 'stone', 'fast'], abundance: 5, color: '#7f8fa0' },
-  { id: 'rainbow', name: 'Regnbåge', weight: [0.35, 2.2], weightSkew: 1.8, wariness: 0.45,
-    power: 1.25, stamina: 1.15, riseRate: 1.1, jumpChance: 0.45, lies: ['seam', 'fast'], abundance: 0.5, color: '#b06a8a' },
+  // Sik (whitefish): shy, small mouth, rare here. Took over the rainbow trout's place and frequency.
+  { id: 'whitefish', name: 'Sik', weight: [0.3, 1.6], weightSkew: 1.8, wariness: 0.6,
+    power: 0.85, stamina: 0.9, riseRate: 1.3, jumpChance: 0.03, lies: ['seam', 'fast'], abundance: 0.5, color: '#a9b4be' },
+];
+
+// Top-list categories shown as tabs in the menu: everything, then one list per species.
+// plural: used in "Plats 2 bland de största harrarna".
+const RECORD_LISTS = [
+  { id: 'all', label: 'Alla', plural: 'fiskarna' },
+  { id: 'Öring', label: 'Öring', plural: 'öringarna' },
+  { id: 'Harr', label: 'Harr', plural: 'harrarna' },
+  { id: 'Sik', label: 'Sik', plural: 'sikarna' },
 ];
 
 const GEAR = {

@@ -48,14 +48,20 @@ const Store = {
     return Object.values(this.data.players).sort((a, b) => (b.lastPlayed || '').localeCompare(a.lastPlayed || ''));
   },
 
-  records(stretchId) { return this.data.records[stretchId] || []; },
+  // Top list for a stretch: listId 'all' or a species name ('Harr').
+  records(stretchId, listId = 'all') {
+    const all = (this.data.records[stretchId] || []).slice().sort((a, b) => b.weight - a.weight);
+    return (listId === 'all' ? all : all.filter(r => r.species === listId)).slice(0, CONFIG.records.keep);
+  },
 
-  // Adds a catch to the stretch's top list. Returns its place (0-based) or -1 if it did not make the list.
+  // Adds a catch. Keeps every entry that is in the top N overall or in its species' top N.
+  // Returns its places (0-based, -1 = not on that list): { all, species }.
   addRecord(stretchId, entry) {
-    const list = (this.data.records[stretchId] = this.records(stretchId).concat(entry));
-    list.sort((a, b) => b.weight - a.weight);
-    list.length = Math.min(list.length, CONFIG.records.keep);
+    this.data.records[stretchId] = (this.data.records[stretchId] || []).concat(entry);
+    const all = this.records(stretchId), own = this.records(stretchId, entry.species);
+    const keep = new Set([...all, ...RECORD_LISTS.slice(1).flatMap(l => this.records(stretchId, l.id))]);
+    this.data.records[stretchId] = this.data.records[stretchId].filter(r => keep.has(r));
     this.save();
-    return list.indexOf(entry);
+    return { all: all.indexOf(entry), species: own.indexOf(entry) };
   },
 };

@@ -10,9 +10,9 @@ const FISH_ART = {
     back: '#4d5664', mid: '#9aa7b6', belly: '#e9eef2', fin: '#6a5a7a', tail: 'fork', sail: true,
     spots: [{ color: '#2a2f38', n: 8, r: [2, 3], area: 'front' }],
   },
-  rainbow: {
-    back: '#4f6236', mid: '#a9b69a', belly: '#f2f2ec', fin: '#7a8a5a', tail: 'square', sail: false, band: '#e0708a',
-    spots: [{ color: '#1e2418', n: 40, r: [1.5, 2.8], area: 'upper' }],
+  whitefish: {
+    back: '#56677a', mid: '#c3ccd4', belly: '#f4f6f8', fin: '#8a96a2', tail: 'fork', sail: false, smallMouth: true,
+    spots: [],
   },
 };
 
@@ -67,7 +67,8 @@ function fishSVG(speciesId) {
   <path d="M86,50 Q76,72 88,96" fill="none" stroke="#2227" stroke-width="2"/>
   <path d="M80,86 C90,102 106,106 114,96 Z" fill="${a.fin}" stroke="#2228" stroke-width="1.2"/>
   <circle cx="58" cy="64" r="7" fill="#fff"/><circle cx="56" cy="64" r="4" fill="#111"/><circle cx="54.5" cy="62.5" r="1.3" fill="#fff"/>
-  <path d="M37,73 Q46,78 56,76" fill="none" stroke="#2229" stroke-width="2" stroke-linecap="round"/>
+  ${a.smallMouth ? '<path d="M38,74 Q42,77 47,76" fill="none" stroke="#2229" stroke-width="2" stroke-linecap="round"/>'
+    : '<path d="M37,73 Q46,78 56,76" fill="none" stroke="#2229" stroke-width="2" stroke-linecap="round"/>'}
 </svg>`;
 }
 

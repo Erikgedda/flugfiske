@@ -19,6 +19,7 @@ Claude's built-in browser pane does not load local script files, so it needs a s
 | `js/shared.js` | `Shared`: the shared top list in Supabase (read every minute, one row per landed fish); falls back to the local list |
 | `js/account.js` | `Account`: username + password accounts through Supabase Auth; progress saved per account in the `players` table |
 | `supabase-accounts.sql` | Creates `players` and limits the shared top list to signed-in players under their own name |
+| `supabase-sik.sql` | Allows Sik on the shared top list (run once on an existing project) |
 | `supabase.sql` | Creates the `catches` table and its access rules (anyone may read and add, nobody may change or delete) |
 | `js/river.js` | Banks, stones, the current map `flowAt(x, y)`, lie finder, flow streaks |
 | `js/fish.js` | `Fish`: lie, species, weight, wariness, rises, take-rate formula |

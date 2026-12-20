@@ -6,7 +6,7 @@ create table if not exists public.catches (
   stretch    text not null check (char_length(stretch) between 1 and 40),
   name       text not null check (char_length(name) between 1 and 24),
   player     text not null check (char_length(player) between 1 and 24),
-  species    text not null check (species in ('Öring', 'Harr', 'Regnbåge')),
+  species    text not null check (species in ('Öring', 'Harr', 'Sik', 'Regnbåge')),
   weight     numeric(5,2) not null check (weight > 0 and weight <= 5),
   fly        text not null check (char_length(fly) between 1 and 60)
 );

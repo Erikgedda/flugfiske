@@ -5,7 +5,8 @@
 // Table (see README): catches(id, created_at, stretch, name, player, species, weight, fly)
 
 const Shared = {
-  list: null,        // latest top list for the current stretch, or null if not loaded
+  lists: null,       // latest top lists for the current stretch: { all: [...], Harr: [...], ... }, or null
+  get list() { return this.lists && this.lists.all; },
   failed: false,     // last request failed: the panel shows the local list instead
   timer: null,
 
@@ -23,24 +24,28 @@ const Shared = {
   async refresh(stretchId) {
     if (!this.enabled) return null;
     try {
-      const q = `?select=id,created_at,name,player,species,weight,fly&stretch=eq.${encodeURIComponent(stretchId)}` +
-        `&order=weight.desc,created_at.asc&limit=${CONFIG.records.keep}`;
-      const res = await fetch(this.endpoint(q), { headers: this.headers() });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const rows = await res.json();
-      this.list = rows.map(r => ({ id: r.id, name: r.name, player: r.player, species: r.species,
-        weight: Number(r.weight), fly: r.fly, date: r.created_at }));
+      const fetchList = async listId => {
+        const q = `?select=id,created_at,name,player,species,weight,fly&stretch=eq.${encodeURIComponent(stretchId)}` +
+          (listId === 'all' ? '' : `&species=eq.${encodeURIComponent(listId)}`) +
+          `&order=weight.desc,created_at.asc&limit=${CONFIG.records.keep}`;
+        const res = await fetch(this.endpoint(q), { headers: this.headers() });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return (await res.json()).map(r => ({ id: r.id, name: r.name, player: r.player, species: r.species,
+          weight: Number(r.weight), fly: r.fly, date: r.created_at }));
+      };
+      const lists = await Promise.all(RECORD_LISTS.map(l => fetchList(l.id)));
+      this.lists = Object.fromEntries(RECORD_LISTS.map((l, i) => [l.id, lists[i]]));
       this.failed = false;
     } catch (e) {
       console.warn('Gemensam topplista gick inte att läsa', e);
       this.failed = true;
     }
     HUD.update();
-    return this.list;
+    return this.lists;
   },
 
-  // Saves a landed fish and returns its place on the shared list (0-based), -1 if it did not
-  // make the list, or null if the database could not be reached.
+  // Saves a landed fish and returns its places { all, species } (0-based, -1 = not on that list),
+  // or null if the database could not be reached.
   async submit(stretchId, entry) {
     if (!this.enabled) return null;
     try {
@@ -54,8 +59,10 @@ const Shared = {
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const [row] = await res.json();
-      const list = await this.refresh(stretchId);
-      return list && !this.failed ? list.findIndex(r => r.id === row.id) : null;
+      const lists = await this.refresh(stretchId);
+      if (!lists || this.failed) return null;
+      const at = l => (l || []).findIndex(r => r.id === row.id);
+      return { all: at(lists.all), species: at(lists[entry.species]) };
     } catch (e) {
       console.warn('Kunde inte spara till den gemensamma topplistan', e);
       this.failed = true;

@@ -329,11 +329,12 @@ const Game = {
       const localPlace = Store.addRecord(this.stretch.id, { ...entry });
       const stretch = this.stretch;
       const announce = place => {
-        if (place < 0) return;
-        this.say(`Topplistan! Plats ${place + 1} bland de största fiskarna i ${stretch.name}.`, '#ffe678', 4, true);
-        if (Catch.kind === 'fish') Catch.setRecord(place, stretch);
+        const text = recordText(place, entry.species, stretch);
+        if (!text) return;
+        this.say(text, '#ffe678', 4, true);
+        if (Catch.kind === 'fish') Catch.setRecord(text);
       };
-      Catch.show(f, this.fly, -1, stretch);
+      Catch.show(f, this.fly);
       if (Shared.enabled && this.player.account) Shared.submit(stretch.id, entry).then(p => announce(p === null ? localPlace : p));
       else announce(localPlace);
       this.checkUnlocks(true);
@@ -757,17 +758,36 @@ const HUD = {
     document.getElementById('catches').innerHTML = Game.catches.length
       ? Game.catches.map(c => `<li><b>${c.species}</b> ${U.kg(c.weight)} kg<small>${U.esc(c.fly)} · ${U.shortDate(c.date)}</small></li>`).join('')
       : '<li class="empty">Inga fiskar än.</li>';
-    const shared = Shared.enabled && Shared.list && !Shared.failed;
-    const recs = shared ? Shared.list : Store.records(Game.stretch.id);
+    const shared = Shared.enabled && Shared.lists && !Shared.failed;
+    const cat = HUD.recordList || 'all';
+    document.querySelectorAll('#record-tabs button').forEach(b => {
+      b.classList.toggle('active', b.dataset.list === cat); b.setAttribute('aria-pressed', b.dataset.list === cat);
+    });
+    const recs = shared ? (Shared.lists[cat] || []) : Store.records(Game.stretch.id, cat);
     document.getElementById('records-note').textContent = !Shared.enabled ? 'Sparas bara i den här webbläsaren.'
       : shared ? 'Gemensam för alla som spelar.'
       : Shared.failed ? 'Når inte den gemensamma listan just nu – visar din lokala.' : 'Hämtar den gemensamma listan…';
     document.getElementById('records').innerHTML = recs.length
       ? recs.map(r => `<li class="${Game.player && r.player === Game.player.key ? 'mine' : ''}"><b>${U.esc(r.species)}</b> ${U.kg(r.weight)} kg` +
           `<small>${U.esc(r.name)} · ${U.esc(r.fly)} · ${U.shortDate(r.date)}</small></li>`).join('')
-      : '<li class="empty">Ingen fisk fångad här än.</li>';
+      : `<li class="empty">${cat === 'all' ? 'Ingen fisk fångad här än.' : `Ingen ${cat.toLowerCase()} fångad här än.`}</li>`;
   },
 };
+// Top-list category tabs in the menu.
+document.getElementById('record-tabs').innerHTML = RECORD_LISTS.map(l =>
+  `<button type="button" data-list="${l.id}">${l.label}</button>`).join('');
+document.getElementById('record-tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  HUD.recordList = b.dataset.list; HUD.update();
+});
+
+// "Topplistan! Plats 2 …" for a catch's places { all, species }, or '' if it made neither list.
+function recordText(place, species, stretch) {
+  if (place.all >= 0) return `Topplistan! Plats ${place.all + 1} bland de största fiskarna i ${stretch.name}.`;
+  const list = RECORD_LISTS.find(l => l.id === species);
+  if (list && place.species >= 0) return `${list.label}listan! Plats ${place.species + 1} bland de största ${list.plural}.`;
+  return '';
+}
 
 // ---------- catch card: a picture of the landed fish ----------
 const Catch = {
@@ -775,15 +795,15 @@ const Catch = {
   queue: [],        // cards waiting while another one is open (e.g. an upgrade right after a catch)
   kind: null,       // 'fish' or 'gear': what the open card shows
   get open() { return !this.el.hidden; },
-  show(fish, fly, place, stretch) {
+  show(fish, fly) {
     this.present({ kind: 'fish', art: fishSVG(fish.species.id), title: 'I håven!',
-      what: `${fish.species.name}, ${U.kg(fish.weight)} kg`, sub: `Tagen på ${fly.name}`, place, stretch });
+      what: `${fish.species.name}, ${U.kg(fish.weight)} kg`, sub: `Tagen på ${fly.name}`, record: '' });
   },
   // An upgraded rod or line. kind is 'Nytt spö' or 'Ny lina'.
   showGear(gear, kind) {
     const art = kind === 'Nytt spö' ? rodSVG(true) : lineSVG(true);
     const note = gear.note.charAt(0).toUpperCase() + gear.note.slice(1) + '.';
-    this.present({ kind: 'gear', art, title: `${kind}!`, what: gear.name, sub: note, place: -1 });
+    this.present({ kind: 'gear', art, title: `${kind}!`, what: gear.name, sub: note, record: '' });
   },
   present(card) {
     if (this.open) { this.queue.push(card); return; }
@@ -792,14 +812,14 @@ const Catch = {
     document.getElementById('catch-title').textContent = card.title;
     document.getElementById('catch-what').textContent = card.what;
     document.getElementById('catch-fly').textContent = card.sub;
-    this.setRecord(card.place, card.stretch);
+    this.setRecord(card.record);
     this.el.hidden = false;
     this.shownAt = performance.now();
   },
-  setRecord(place, stretch) {
+  setRecord(text) {
     const rec = document.getElementById('catch-record');
-    rec.hidden = place < 0;
-    rec.textContent = place >= 0 ? `Topplistan! Plats ${place + 1} bland de största fiskarna i ${stretch.name}.` : '';
+    rec.hidden = !text;
+    rec.textContent = text || '';
   },
   close() {
     // A finger still held from reeling must not close the card the instant it appears.

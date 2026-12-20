@@ -112,3 +112,8 @@ html.no-player #top #menu-open { visibility: hidden; }
 @media (max-height: 560px) and (orientation: landscape) {
   #top #menu-open { padding: 3px 10px; min-height: 30px; font-size: 13px; }
 }
+
+.tabs { display: flex; gap: 4px; margin-bottom: 8px; flex-wrap: wrap; }
+.tabs button { flex: 1; min-height: 36px; font: inherit; font-size: 13px; font-weight: 600; border-radius: 6px; border: 1px solid #4a5a68;
+  background: #2f3b46; color: #cfd8df; cursor: pointer; }
+.tabs button.active { background: #ffe678; color: #1b2229; border-color: #ffe678; }
