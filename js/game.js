@@ -773,10 +773,15 @@ const HUD = {
       : `<li class="empty">${cat === 'all' ? 'Ingen fisk fångad här än.' : `Ingen ${cat.toLowerCase()} fångad här än.`}</li>`;
   },
 };
-// Top-list category tabs in the menu.
-document.getElementById('record-tabs').innerHTML = RECORD_LISTS.map(l =>
-  `<button type="button" data-list="${l.id}">${l.label}</button>`).join('');
-document.getElementById('record-tabs').addEventListener('click', e => {
+// Top-list category tabs in the menu. Created here if the page is an older cached copy without them,
+// so a stale index.html can never stop the game from starting.
+let recordTabs = document.getElementById('record-tabs');
+if (!recordTabs) {
+  recordTabs = document.createElement('div'); recordTabs.id = 'record-tabs'; recordTabs.className = 'tabs';
+  document.getElementById('records').before(recordTabs);
+}
+recordTabs.innerHTML = RECORD_LISTS.map(l => `<button type="button" data-list="${l.id}">${l.label}</button>`).join('');
+recordTabs.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   HUD.recordList = b.dataset.list; HUD.update();
 });
