@@ -96,3 +96,19 @@ html.touch .buttons button { padding: 10px 8px; }
 .card button.link { font: inherit; background: none; border: none; color: #8fb8d8; text-decoration: underline; cursor: pointer; padding: 6px; }
 .card button:disabled { opacity: 0.6; cursor: wait; }
 #login-error { color: #ff9a7a; margin: 0; }
+
+/* ---------- menu ---------- */
+#top #menu-open { margin-left: auto; align-self: center; font: inherit; font-weight: 600; font-size: 15px; padding: 8px 14px; min-height: 40px;
+  border-radius: 8px; border: 1px solid #4a5a68; background: #2f3b46; color: #e8eef2; cursor: pointer; }
+html.no-player #top #menu-open { visibility: hidden; }
+.menu-card { width: min(860px, 96vw); max-height: 94dvh; overflow-y: auto; }
+.menu-head { display: flex; justify-content: space-between; align-items: center; }
+.menu-head .big { margin: 0; }
+#menu-close { font-size: 20px; width: 44px; height: 44px; border-radius: 8px; border: 1px solid #4a5a68; background: #2f3b46; color: #e8eef2; cursor: pointer; }
+.menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px; align-items: start; }
+.menu-grid section { background: #1b2229; margin: 0; }
+.menu-grid #catches, .menu-grid #records { max-height: 260px; }
+.menu-card button.primary { min-height: 44px; }
+@media (max-height: 560px) and (orientation: landscape) {
+  #top #menu-open { padding: 3px 10px; min-height: 30px; font-size: 13px; }
+}

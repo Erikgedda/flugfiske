@@ -15,6 +15,7 @@
   <header id="top">
     <h1>Kransforsen - Pite Älv</h1>
     <span>Flugfiske · prototyp</span>
+    <button id="menu-open" type="button" aria-haspopup="dialog">☰ Meny</button>
   </header>
   <div id="app">
     <canvas id="game" width="1100" height="680"></canvas>
@@ -27,15 +28,6 @@
       </div>
       <p id="rotate-hint">Vrid telefonen till liggande läge för större vy.</p>
       <section>
-        <h2>Fiskare</h2>
-        <div class="player-row"><b id="player-name">–</b><button id="switch-player" type="button">Logga ut</button></div>
-        <div id="stats"></div>
-      </section>
-      <section>
-        <h2>Utrustning</h2>
-        <div id="gear"></div>
-      </section>
-      <section>
         <h2>På vattnet</h2>
         <div id="hatch"></div>
       </section>
@@ -47,32 +39,50 @@
         <h2>Tafs <small class="mouse-only">(tangent T)</small></h2>
         <div id="tippets" class="buttons"></div>
       </section>
-      <section>
-        <h2>Topplista – största fiskarna</h2>
-        <ol id="records"></ol>
-        <small id="records-note"></small>
-      </section>
-      <section>
-        <h2>Din fångstlogg</h2>
-        <ol id="catches"></ol>
-      </section>
-      <section class="help touch-only">
-        <h2>Kontroller</h2>
-        <p><b>Kasta:</b> håll fingret där flugan ska landa (dra för att sikta), släpp.</p>
-        <p><b>Mända:</b> knappen Mända under driften.</p>
-        <p><b>Mothugg:</b> tryck på vattnet när flugan försvinner.</p>
-        <p><b>Drilla:</b> håll fingret = veva, släpp = ge lina.</p>
-        <p><b>Gå:</b> håll ◀ eller ▶. <b>Fluga:</b> tryck i listan.</p>
-      </section>
-      <section class="help mouse-only">
-        <h2>Kontroller</h2>
-        <p><b>Kasta:</b> sikta med musen, håll in vänster knapp, släpp.</p>
-        <p><b>Mända:</b> högerklick eller M under driften.</p>
-        <p><b>Mothugg:</b> klick eller space när flugan försvinner.</p>
-        <p><b>Drilla:</b> håll in = veva, släpp = ge lina.</p>
-        <p><b>Gå:</b> A/D eller piltangenter. <b>Felsökning:</b> I.</p>
-      </section>
     </aside>
+  </div>
+
+  <div id="menu" class="overlay" hidden>
+    <div class="card menu-card" role="dialog" aria-labelledby="menu-title">
+      <div class="menu-head"><h2 class="big" id="menu-title">Meny</h2><button type="button" id="menu-close" aria-label="Stäng menyn">✕</button></div>
+      <div class="menu-grid">
+          <section>
+            <h2>Fiskare</h2>
+            <div class="player-row"><b id="player-name">–</b><button id="switch-player" type="button">Logga ut</button></div>
+            <div id="stats"></div>
+          </section>
+          <section>
+            <h2>Utrustning</h2>
+            <div id="gear"></div>
+          </section>
+          <section>
+            <h2>Topplista – största fiskarna</h2>
+            <ol id="records"></ol>
+            <small id="records-note"></small>
+          </section>
+          <section>
+            <h2>Din fångstlogg</h2>
+            <ol id="catches"></ol>
+          </section>
+          <section class="help touch-only">
+            <h2>Kontroller</h2>
+            <p><b>Kasta:</b> håll fingret där flugan ska landa (dra för att sikta), släpp.</p>
+            <p><b>Mända:</b> knappen Mända under driften.</p>
+            <p><b>Mothugg:</b> tryck på vattnet när flugan försvinner.</p>
+            <p><b>Drilla:</b> håll fingret = veva, släpp = ge lina.</p>
+            <p><b>Gå:</b> håll ◀ eller ▶. <b>Fluga:</b> tryck i listan.</p>
+          </section>
+          <section class="help mouse-only">
+            <h2>Kontroller</h2>
+            <p><b>Kasta:</b> sikta med musen, håll in vänster knapp, släpp.</p>
+            <p><b>Mända:</b> högerklick eller M under driften.</p>
+            <p><b>Mothugg:</b> klick eller space när flugan försvinner.</p>
+            <p><b>Drilla:</b> håll in = veva, släpp = ge lina.</p>
+            <p><b>Gå:</b> A/D eller piltangenter. <b>Felsökning:</b> I.</p>
+          </section>
+      </div>
+      <button type="button" class="primary" id="menu-done">Tillbaka till fisket</button>
+    </div>
   </div>
 
   <div id="catch" class="overlay" hidden>

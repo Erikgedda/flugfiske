@@ -69,6 +69,7 @@ const Game = {
     HUD.update();
   },
   logout() {
+    Menu.close();
     this.resetTackle();
     if (this.player && this.player.account) Account.signOut(this.player);
     this.player = null;
@@ -810,6 +811,18 @@ const Catch = {
 document.getElementById('catch-close').addEventListener('click', () => Catch.close());
 Catch.el.addEventListener('click', e => { if (e.target === Catch.el) Catch.close(); });
 
+// ---------- menu: player, gear, top list, catch log and controls over the whole screen ----------
+const Menu = {
+  el: document.getElementById('menu'),
+  get open() { return !this.el.hidden; },
+  show() { HUD.update(); this.el.hidden = false; document.getElementById('menu-close').focus(); },
+  close() { this.el.hidden = true; },
+};
+document.getElementById('menu-open').addEventListener('click', () => { if (Game.player) Menu.show(); });
+document.getElementById('menu-close').addEventListener('click', () => Menu.close());
+document.getElementById('menu-done').addEventListener('click', () => Menu.close());
+Menu.el.addEventListener('click', e => { if (e.target === Menu.el) Menu.close(); });
+
 // ---------- login screen: account (username + password) or guest ----------
 const Login = {
   el: document.getElementById('login'),
@@ -950,6 +963,10 @@ document.getElementById('touch-tippet').addEventListener('click', () => { if (Ga
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 window.addEventListener('keydown', e => {
   if (!Game.player || e.target.tagName === 'INPUT') return; // typing a name is not playing
+  if (Menu.open) {
+    if (e.key === 'Escape') Menu.close();
+    return;
+  }
   if (Catch.open) {
     if (['Enter', ' ', 'Escape'].includes(e.key) && !e.repeat) { e.preventDefault(); Catch.close(); }
     return;
