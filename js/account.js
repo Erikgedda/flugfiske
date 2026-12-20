@@ -56,7 +56,8 @@ const Account = {
     const res = await fetch(this.url(`/rest/v1/${path}`), { ...opts, headers: {
       apikey: CONFIG.shared.key, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
     if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error(j.message || `HTTP ${res.status}`); }
-    return res.status === 204 ? null : res.json();
+    const text = await res.text(); // 'return=minimal' answers 201 with an empty body
+    return text ? JSON.parse(text) : null;
   },
 
   // ---------- sign up / in / out ----------
@@ -103,9 +104,11 @@ const Account = {
     return player;
   },
 
-  async signOut() {
-    await this.flush();
-    const token = this.session && this.session.access_token;
+  async signOut(player) {
+    const s = this.session;
+    await this.flush(player); // the player is already gone from Game: save it as it was
+    if (this.session !== s) return; // someone signed in again meanwhile: keep that session
+    const token = s && s.access_token;
     this.forget();
     if (token) fetch(this.url('/auth/v1/logout'), { method: 'POST', headers: { apikey: CONFIG.shared.key, Authorization: `Bearer ${token}` } }).catch(() => {});
   },
@@ -128,17 +131,17 @@ const Account = {
     clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => this.flush(), 1500);
   },
-  async flush() {
+  async flush(player = Game.player) {
     clearTimeout(this.saveTimer); this.saveTimer = null;
-    if (!this.session || !Game.player || !Game.player.account) return;
+    if (!this.session || !player || !player.account) return;
     try {
       await this.rest(`players?id=eq.${this.session.user.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' },
-        body: JSON.stringify({ data: this.dataOf(Game.player), updated_at: new Date().toISOString() }) });
+        body: JSON.stringify({ data: this.dataOf(player), updated_at: new Date().toISOString() }) });
       this.unsaved = false;
     } catch (e) {
       console.warn('Kunde inte spara till kontot', e);
       this.unsaved = true;
-      this.saveTimer = setTimeout(() => this.flush(), 15000); // try again later
+      if (player === Game.player) this.saveTimer = setTimeout(() => this.flush(), 15000); // try again later
     }
   },
 

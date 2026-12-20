@@ -70,7 +70,7 @@ const Game = {
   },
   logout() {
     this.resetTackle();
-    if (this.player && this.player.account) Account.signOut();
+    if (this.player && this.player.account) Account.signOut(this.player);
     this.player = null;
     HUD.update();
     Login.show();
@@ -824,9 +824,9 @@ const Login = {
     this.setBusy(true, 'Loggar in…');
     try {
       const player = await Account.resume();
-      if (player) { this.el.hidden = true; Game.start(player, false); return; }
+      if (player) { this.el.hidden = true; Game.start(player, false); }
     } catch (e) { this.error(Account.explain(e).message); }
-    this.setBusy(false);
+    finally { this.setBusy(false); }
   },
 
   show(guestOnly) {

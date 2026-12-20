@@ -17,6 +17,8 @@ Claude's built-in browser pane does not load local script files, so it needs a s
 | `js/storage.js` | `Store`: players (catches, stats, unlocked flies) and the top list per stretch, in localStorage key `flugfiske.v1` |
 | `js/art.js` | `fishSVG(speciesId)`: cartoon side-view of each species, shown on the catch card |
 | `js/shared.js` | `Shared`: the shared top list in Supabase (read every minute, one row per landed fish); falls back to the local list |
+| `js/account.js` | `Account`: username + password accounts through Supabase Auth; progress saved per account in the `players` table |
+| `supabase-accounts.sql` | Creates `players` and limits the shared top list to signed-in players under their own name |
 | `supabase.sql` | Creates the `catches` table and its access rules (anyone may read and add, nobody may change or delete) |
 | `js/river.js` | Banks, stones, the current map `flowAt(x, y)`, lie finder, flow streaks |
 | `js/fish.js` | `Fish`: lie, species, weight, wariness, rises, take-rate formula |
@@ -39,3 +41,7 @@ On a phone or tablet the page switches to touch controls: hold a finger where th
 ### Shared top list
 
 Run `supabase.sql` in a Supabase project's SQL editor, then put the project URL and its public (publishable or anon) key in `CONFIG.shared` in `js/config.js`. Leave them empty to keep the top list local. The Claude artifact version cannot reach outside hosts, so it always shows the local list.
+
+### Accounts
+
+Players sign up with a username and password (Supabase Auth with "Confirm email" turned off; the username becomes a made-up address `p<hash>@spelare.flugfiske.se`, so no mail is sent). Progress (stats, catch log, unlocked flies and gear) is saved to the account a moment after each change and loads on any device. "Spela utan konto" keeps the old local-only mode; guest catches stay off the shared top list. Run `supabase-accounts.sql` after `supabase.sql`. A forgotten password is reset by the project owner in Supabase (Authentication → Users).
