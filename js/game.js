@@ -45,13 +45,18 @@ const Game = {
     Store.init();
     HUD.init();
     Shared.start(this.stretch.id);
-    Login.show();
+    Login.resume();
   },
 
   // ---------- players ----------
+  // Guest: a local player saved only in this browser.
   login(name) {
     const isNew = !Store.findPlayer(name);
-    this.player = Store.getOrCreatePlayer(name);
+    this.start(Store.getOrCreatePlayer(name), isNew);
+  },
+  // Start fishing as this player (local guest or account). extra: a line added to the welcome.
+  start(player, isNew, extra) {
+    this.player = player;
     this.checkUnlocks(false); // flies whose rule is already met (e.g. rules added later)
     this.flyIdx = 0; this.tippetIdx = 0; this.nextFlyIdx = null;
     this.resetTackle();
@@ -60,10 +65,12 @@ const Game = {
     this.say(isNew
       ? `Välkommen till ${this.stretch.name}, ${this.player.name}! Läs vattnet och leta efter vak.`
       : `Välkommen tillbaka, ${this.player.name}! ${n} ${n === 1 ? 'fisk' : 'fiskar'} landade hittills.`, '#fff', 4.5);
+    if (extra) this.say(extra, '#ffe678', 4.5, true);
     HUD.update();
   },
   logout() {
     this.resetTackle();
+    if (this.player && this.player.account) Account.signOut();
     this.player = null;
     HUD.update();
     Login.show();
@@ -326,7 +333,7 @@ const Game = {
         if (Catch.kind === 'fish') Catch.setRecord(place, stretch);
       };
       Catch.show(f, this.fly, -1, stretch);
-      if (Shared.enabled) Shared.submit(stretch.id, entry).then(p => announce(p === null ? localPlace : p));
+      if (Shared.enabled && this.player.account) Shared.submit(stretch.id, entry).then(p => announce(p === null ? localPlace : p));
       else announce(localPlace);
       this.checkUnlocks(true);
     } else {
@@ -803,15 +810,42 @@ const Catch = {
 document.getElementById('catch-close').addEventListener('click', () => Catch.close());
 Catch.el.addEventListener('click', e => { if (e.target === Catch.el) Catch.close(); });
 
-// ---------- name screen ----------
+// ---------- login screen: account (username + password) or guest ----------
 const Login = {
   el: document.getElementById('login'),
   input: document.getElementById('login-name'),
-  show() {
-    const known = document.getElementById('login-known');
+  $: id => document.getElementById(id),
+  busy: false,
+
+  // On page load: continue a saved session, otherwise show the form.
+  async resume() {
+    if (!Account.available) { this.show(true); return; }
+    this.show();
+    this.setBusy(true, 'Loggar in…');
+    try {
+      const player = await Account.resume();
+      if (player) { this.el.hidden = true; Game.start(player, false); return; }
+    } catch (e) { this.error(Account.explain(e).message); }
+    this.setBusy(false);
+  },
+
+  show(guestOnly) {
+    this.guest(!!guestOnly || !Account.available);
+    this.$('login-back').hidden = !Account.available;
+    this.$('login-password').value = '';
+    this.error('');
+    this.el.hidden = false;
+    (this.$('login-account').hidden ? this.$('login-guestname') : this.input).focus();
+  },
+
+  guest(on) {
+    this.$('login-account').hidden = on;
+    this.$('login-guestbox').hidden = !on;
+    if (!on) return;
+    const known = this.$('login-known');
     known.innerHTML = '';
     const players = Store.players();
-    document.getElementById('login-known-wrap').hidden = !players.length;
+    this.$('login-known-wrap').hidden = !players.length;
     for (const p of players) {
       const b = document.createElement('button');
       b.type = 'button';
@@ -819,18 +853,56 @@ const Login = {
       b.onclick = () => this.submit(p.name);
       known.appendChild(b);
     }
-    this.input.value = '';
-    this.el.hidden = false;
-    this.input.focus();
+    this.$('login-guestname').value = '';
+    this.$('login-guestname').focus();
   },
+
+  error(text) { const e = this.$('login-error'); e.textContent = text; e.hidden = !text; },
+
+  setBusy(on, text) {
+    this.busy = on;
+    for (const id of ['login-signin', 'login-signup', 'login-guest']) this.$(id).disabled = on;
+    if (on) this.error('');
+    this.$('login-signin').textContent = on && text ? text : 'Logga in';
+  },
+
+  async account(mode) {
+    if (this.busy) return;
+    const name = this.input.value.trim().replace(/\s+/g, ' ');
+    const pw = this.$('login-password').value;
+    if (!name) { this.error('Skriv ett användarnamn.'); this.input.focus(); return; }
+    if (pw.length < 6) { this.error('Lösenordet måste vara minst 6 tecken.'); this.$('login-password').focus(); return; }
+    this.setBusy(true, mode === 'signup' ? 'Skapar konto…' : 'Loggar in…');
+    try {
+      if (mode === 'signup') {
+        const { player, imported } = await Account.signUp(name, pw, Store.findPlayer(name));
+        this.el.hidden = true;
+        Game.start(player, !imported, imported
+          ? `Dina ${imported} ${imported === 1 ? 'fisk' : 'fiskar'} från den här enheten följde med till kontot.` : null);
+      } else {
+        const player = await Account.signIn(name, pw);
+        this.el.hidden = true;
+        Game.start(player, false);
+      }
+    } catch (e) { this.error(e.message); }
+    this.setBusy(false);
+  },
+
+  // Guest: play under a name saved only in this browser.
   submit(name) {
-    if (!name || !name.trim()) { this.input.focus(); return; }
+    if (!name || !name.trim()) { this.$('login-guestname').focus(); return; }
     this.el.hidden = true;
     Game.login(name.slice(0, 24));
   },
 };
-document.getElementById('login-form').addEventListener('submit', e => { e.preventDefault(); Login.submit(Login.input.value); });
+document.getElementById('login-form').addEventListener('submit', e => { e.preventDefault(); Login.account('signin'); });
+document.getElementById('login-signup').addEventListener('click', () => Login.account('signup'));
+document.getElementById('login-guest').addEventListener('click', () => Login.guest(true));
+document.getElementById('login-back').addEventListener('click', () => Login.show());
+document.getElementById('login-guestgo').addEventListener('click', () => Login.submit(document.getElementById('login-guestname').value));
+document.getElementById('login-guestname').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); Login.submit(e.target.value); } });
 document.getElementById('switch-player').addEventListener('click', () => Game.logout());
+window.addEventListener('pagehide', () => Account.flush());
 
 // ---------- input wiring ----------
 function toCanvas(e) {

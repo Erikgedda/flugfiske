@@ -88,3 +88,11 @@ html.touch .buttons button { padding: 10px 8px; }
 #records-note { margin-top: 6px; }
 .gear-row { margin-bottom: 6px; }
 .gear-row:last-child { margin-bottom: 0; }
+
+/* ---------- account login ---------- */
+#login-account, #login-guestbox { display: flex; flex-direction: column; gap: 8px; }
+#login-account[hidden], #login-guestbox[hidden] { display: none; }
+.card button.secondary { font: inherit; font-weight: 600; padding: 9px; border-radius: 6px; border: 1px solid #ffe678; background: transparent; color: #ffe678; cursor: pointer; min-height: 44px; }
+.card button.link { font: inherit; background: none; border: none; color: #8fb8d8; text-decoration: underline; cursor: pointer; padding: 6px; }
+.card button:disabled { opacity: 0.6; cursor: wait; }
+#login-error { color: #ff9a7a; margin: 0; }

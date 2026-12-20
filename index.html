@@ -28,7 +28,7 @@
       <p id="rotate-hint">Vrid telefonen till liggande läge för större vy.</p>
       <section>
         <h2>Fiskare</h2>
-        <div class="player-row"><b id="player-name">–</b><button id="switch-player" type="button">Byt fiskare</button></div>
+        <div class="player-row"><b id="player-name">–</b><button id="switch-player" type="button">Logga ut</button></div>
         <div id="stats"></div>
       </section>
       <section>
@@ -89,19 +89,33 @@
   <div id="login" class="overlay" hidden>
     <form id="login-form" class="card">
       <h2 class="big">Kransforsen - Pite Älv</h2>
-      <label for="login-name">Vad heter du, fiskare?</label>
-      <input id="login-name" maxlength="24" autocomplete="off">
-      <button type="submit" class="primary">Börja fiska</button>
-      <div id="login-known-wrap" hidden>
-        <p>Eller fortsätt som:</p>
-        <div id="login-known"></div>
+      <div id="login-account">
+        <label for="login-name">Användarnamn</label>
+        <input id="login-name" maxlength="24" autocomplete="username" autocapitalize="off">
+        <label for="login-password">Lösenord</label>
+        <input id="login-password" type="password" autocomplete="current-password">
+        <p id="login-error" role="alert" hidden></p>
+        <button type="submit" class="primary" id="login-signin">Logga in</button>
+        <button type="button" class="secondary" id="login-signup">Skapa konto</button>
+        <small>Med ett konto följer dina fiskar, flugor och din utrustning med mellan dator och mobil, och du kan komma med på den gemensamma topplistan.</small>
+        <button type="button" class="link" id="login-guest">Spela utan konto</button>
       </div>
-      <small>Samma namn igen fortsätter din resa: fångster och upplåsta flugor sparas i den här webbläsaren.</small>
+      <div id="login-guestbox" hidden>
+        <label for="login-guestname">Vad heter du, fiskare?</label>
+        <input id="login-guestname" maxlength="24" autocomplete="off">
+        <button type="button" class="primary" id="login-guestgo">Börja fiska</button>
+        <div id="login-known-wrap" hidden>
+          <p>Eller fortsätt som:</p>
+          <div id="login-known"></div>
+        </div>
+        <small>Utan konto sparas allt bara i den här webbläsaren, och dina fiskar kommer inte med på den gemensamma topplistan.</small>
+        <button type="button" class="link" id="login-back">Tillbaka till inloggning</button>
+      </div>
     </form>
   </div>
 
   <script>
-    for (const f of ['config', 'data', 'utils', 'storage', 'shared', 'art', 'river', 'fish', 'line', 'fight', 'game']) {
+    for (const f of ['config', 'data', 'utils', 'storage', 'shared', 'account', 'art', 'river', 'fish', 'line', 'fight', 'game']) {
       document.write('<script src="js/' + f + '.js?v=' + BUILD + '"><\/script>');
     }
   </script>

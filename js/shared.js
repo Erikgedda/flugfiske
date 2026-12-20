@@ -44,9 +44,11 @@ const Shared = {
   async submit(stretchId, entry) {
     if (!this.enabled) return null;
     try {
+      const token = await Account.token(); // only signed-in players can add to the shared list
+      if (!token) return null;
       const res = await fetch(this.endpoint(), {
         method: 'POST',
-        headers: this.headers({ Prefer: 'return=representation' }),
+        headers: { ...this.headers({ Prefer: 'return=representation' }), Authorization: `Bearer ${token}` },
         body: JSON.stringify({ stretch: stretchId, name: entry.name, player: entry.player,
           species: entry.species, weight: Math.round(entry.weight * 100) / 100, fly: entry.fly }),
       });

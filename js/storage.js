@@ -17,6 +17,7 @@ const Store = {
   save() {
     try { localStorage.setItem(this.KEY, JSON.stringify(this.data)); }
     catch (e) { console.warn('Kunde inte spara', e); }
+    if (typeof Account !== 'undefined') Account.schedule(); // an account's progress also goes to the database
   },
 
   // "Gammelgäddan" and " gammelgäddan " are the same player.

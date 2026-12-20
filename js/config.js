@@ -138,7 +138,9 @@ const CONFIG = {
 
   // Shared top list in Supabase. Leave url/key empty to use only the local list.
   // The key is the project's public (publishable/anon) key: it is meant to sit in web pages.
-  shared: { url: 'https://etsbggbnvjifdiewzdlv.supabase.co', key: 'sb_publishable_tH26hzNBICCVDJByUZQmvw_eBs9Wn6R', refreshEvery: 60 },
+  // emailDomain: accounts are username + password; Supabase gets a made-up address on this domain (no mail is sent).
+  shared: { url: 'https://etsbggbnvjifdiewzdlv.supabase.co', key: 'sb_publishable_tH26hzNBICCVDJByUZQmvw_eBs9Wn6R', refreshEvery: 60,
+    emailDomain: 'spelare.flugfiske.se' },
 
   ui: { messageTime: 2.8 },
 };
